@@ -134,7 +134,7 @@ class Scrivania_Collaborativa_API
         if ($has_revoked_at) {
             $conditions[] = 'revoked_at IS NULL';
         } elseif ($has_status) {
-            $conditions[] = "status <> 'revoked'";
+            $conditions[] = ('status <> ' . esc_html__('\'revoked\'', 'scrivania-collaborativa-api'));
         }
 
         $activation = array();
@@ -250,7 +250,7 @@ class Scrivania_Collaborativa_API
         ));
 
         // Snapshot endpoints (V1)
-        register_rest_route('scrivania/v1', '/session/(?P<session_id>\d+)/snapshot', array(
+        register_rest_route('scrivania/v1', ('/session/(?P<session_id>' . esc_html__('\\d+)/snapshot', 'scrivania-collaborativa-api')), array(
             array(
                 'methods' => 'GET',
                 'callback' => array($this, 'get_snapshot'),
@@ -268,7 +268,7 @@ class Scrivania_Collaborativa_API
         ));
 
         // Admin: aggiorna ruolo membro (viewer/editor) o rimuove accesso
-        register_rest_route('scrivania/v1', '/session/(?P<session_id>\d+)/members/(?P<user_id>\d+)', array(
+        register_rest_route('scrivania/v1', ('/session/(?P<session_id>' . esc_html__('\\d+)/members/(?P', 'scrivania-collaborativa-api') . '<user_id>' . esc_html__('\\d+)', 'scrivania-collaborativa-api')), array(
             'methods' => 'POST',
             'callback' => array($this, 'update_member_role'),
             'permission_callback' => function () {
@@ -277,7 +277,7 @@ class Scrivania_Collaborativa_API
         ));
 
         // Admin: lista membri e ruoli (per gestione permessi)
-        register_rest_route('scrivania/v1', '/session/(?P<session_id>\d+)/members', array(
+        register_rest_route('scrivania/v1', ('/session/(?P<session_id>' . esc_html__('\\d+)/members', 'scrivania-collaborativa-api')), array(
             'methods' => 'GET',
             'callback' => array($this, 'list_session_members'),
             'permission_callback' => function () {
@@ -291,12 +291,12 @@ class Scrivania_Collaborativa_API
             'callback' => array($this, 'create_session'),
             'permission_callback' => function () {
                 if (!is_user_logged_in()) {
-                    return new WP_Error('auth_required', 'Autenticazione richiesta.', array('status' => 401));
+                    return new WP_Error('auth_required', __('Autenticazione richiesta.', 'scrivania-collaborativa-api'), array('status' => 401));
                 }
 
                 return function_exists('scrivania_user_can_create_session') && scrivania_user_can_create_session()
                     ? true
-                    : new WP_Error('membership_required', 'Il tuo piano non consente di creare sessioni Scrivania.', array('status' => 403));
+                    : new WP_Error('membership_required', __('Il tuo piano non consente di creare sessioni Scrivania.', 'scrivania-collaborativa-api'), array('status' => 403));
             }
         ));
     }
@@ -315,23 +315,23 @@ class Scrivania_Collaborativa_API
         $user_info = get_userdata($user_id);
 
         if (empty($socket_id) || empty($channel_name)) {
-            return new WP_Error('bad_request', 'Parametri mancanti', array('status' => 400));
+            return new WP_Error('bad_request', __('Parametri mancanti', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         // Accetta solo canali presence del tool
         $prefix = 'presence-scrivania-';
         if (strpos($channel_name, $prefix) !== 0) {
-            return new WP_Error('not_allowed', 'Canale non consentito', array('status' => 403));
+            return new WP_Error('not_allowed', __('Canale non consentito', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         $session_id = intval(substr($channel_name, strlen($prefix)));
         if ($session_id <= 0) {
-            return new WP_Error('bad_request', 'Sessione non valida', array('status' => 400));
+            return new WP_Error('bad_request', __('Sessione non valida', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         // Verifica membership per la sessione
         if (!$this->user_can_read_session($session_id, $user_id, $user_info ? $user_info->user_email : '')) {
-            return new WP_Error('not_authorized', 'Non autorizzato', array('status' => 403));
+            return new WP_Error('not_authorized', __('Non autorizzato', 'scrivania-collaborativa-api'), array('status' => 403));
         }
         
         if (!$this->pusher) {
@@ -342,7 +342,7 @@ class Scrivania_Collaborativa_API
                 if (get_option('scrivania_pusher_debug', '0') === '1') {
                     error_log('Pusher auth: pusher non inizializzato (credenziali mancanti o libreria non caricata)');
                 }
-                return new WP_Error('pusher_not_initialized', 'Pusher non è configurato', array('status' => 503));
+                return new WP_Error('pusher_not_initialized', __('Pusher non è configurato', 'scrivania-collaborativa-api'), array('status' => 503));
             }
         }
         
@@ -368,7 +368,7 @@ class Scrivania_Collaborativa_API
                 return rest_ensure_response($decoded);
             }
 
-            return new WP_Error('pusher_auth_bad_response', 'Risposta auth non valida', array('status' => 500));
+            return new WP_Error('pusher_auth_bad_response', __('Risposta auth non valida', 'scrivania-collaborativa-api'), array('status' => 500));
         } catch (Exception $e) {
             if (get_option('scrivania_pusher_debug', '0') === '1') {
                 error_log('Pusher auth error: ' . $e->getMessage());
@@ -444,23 +444,23 @@ class Scrivania_Collaborativa_API
 
     private function normalize_snapshot_cards($cards, $deck_id) {
         if (!is_array($cards)) {
-            return new WP_Error('invalid_cards', 'Lo stato delle carte non è valido.', array('status' => 400));
+            return new WP_Error('invalid_cards', __('Lo stato delle carte non è valido.', 'scrivania-collaborativa-api'), array('status' => 400));
         }
         if (count($cards) > 200) {
-            return new WP_Error('too_many_cards', 'La sessione contiene troppe carte.', array('status' => 400));
+            return new WP_Error('too_many_cards', __('La sessione contiene troppe carte.', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         $normalized = array();
         $seen_ids = array();
         foreach ($cards as $card) {
             if (!is_array($card)) {
-                return new WP_Error('invalid_card', 'Una carta della sessione non è valida.', array('status' => 400));
+                return new WP_Error('invalid_card', __('Una carta della sessione non è valida.', 'scrivania-collaborativa-api'), array('status' => 400));
             }
 
             $card_id = sanitize_text_field((string) ($card['id'] ?? ''));
             $template_id = sanitize_key((string) ($card['templateId'] ?? preg_replace('/-.*/', '', $card_id)));
             if ($card_id === '' || $template_id === '' || isset($seen_ids[$card_id])) {
-                return new WP_Error('invalid_card_identity', 'Identificativo carta non valido o duplicato.', array('status' => 400));
+                return new WP_Error('invalid_card_identity', __('Identificativo carta non valido o duplicato.', 'scrivania-collaborativa-api'), array('status' => 400));
             }
             $seen_ids[$card_id] = true;
 
@@ -495,7 +495,7 @@ class Scrivania_Collaborativa_API
         $token = sanitize_text_field($params['token'] ?? '');
 
         if (empty($token)) {
-            return new WP_Error('token_missing', 'Token mancante', array('status' => 400));
+            return new WP_Error('token_missing', __('Token mancante', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         global $wpdb;
@@ -508,7 +508,7 @@ class Scrivania_Collaborativa_API
         ), ARRAY_A);
 
         if (!$session) {
-            return new WP_Error('session_not_found', 'Sessione non trovata!', array('status' => 404));
+            return new WP_Error('session_not_found', __('Sessione non trovata!', 'scrivania-collaborativa-api'), array('status' => 404));
         }
 
         $user_id = get_current_user_id();
@@ -517,13 +517,13 @@ class Scrivania_Collaborativa_API
         // Membership: creator oppure invitato verificato e non revocato
         $is_admin = intval($session['creatore_id']) === $user_id;
         if ($is_admin && (!function_exists('scrivania_user_can_create_session') || !scrivania_user_can_create_session($user_id))) {
-            return new WP_Error('membership_required', 'La gestione della Scrivania richiede un piano Professional o Gold.', array('status' => 403));
+            return new WP_Error('membership_required', __('La gestione della Scrivania richiede un piano Professional o Gold.', 'scrivania-collaborativa-api'), array('status' => 403));
         }
         $invite_row = null;
         if (!$is_admin) {
             $invite_row = $this->get_invite_row_for_user($session['id'], $user_id, $user_data ? $user_data->user_email : '');
             if (!$this->invite_is_active($invite_row)) {
-                return new WP_Error('not_authorized', 'Non sei autorizzato a partecipare a questa sessione', array('status' => 403));
+                return new WP_Error('not_authorized', __('Non sei autorizzato a partecipare a questa sessione', 'scrivania-collaborativa-api'), array('status' => 403));
             }
         }
 
@@ -579,7 +579,7 @@ class Scrivania_Collaborativa_API
         $carte = $params['carte'] ?? null;
 
         if (!$session_id) {
-            return new WP_Error('session_id_missing', 'ID sessione mancante', array('status' => 400));
+            return new WP_Error('session_id_missing', __('ID sessione mancante', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         global $wpdb;
@@ -592,7 +592,7 @@ class Scrivania_Collaborativa_API
         ));
 
         if (!$session) {
-            return new WP_Error('session_not_found', 'Sessione non trovata!!', array('status' => 404));
+            return new WP_Error('session_not_found', __('Sessione non trovata!!', 'scrivania-collaborativa-api'), array('status' => 404));
         }
 
         $stored_sessione = json_decode($session->impostazioni ?? '{}', true);
@@ -614,7 +614,7 @@ class Scrivania_Collaborativa_API
                 ? scrivania_parse_deck_id($sessione['mazzoId'])
                 : intval($sessione['mazzoId']);
             if ($requested_deck === null || intval($requested_deck) !== intval($effective_deck_id)) {
-                return new WP_Error('deck_immutable', 'Il mazzo non può essere modificato dopo la creazione della sessione.', array('status' => 409));
+                return new WP_Error('deck_immutable', __('Il mazzo non può essere modificato dopo la creazione della sessione.', 'scrivania-collaborativa-api'), array('status' => 409));
             }
             unset($sessione['mazzoId']);
         }
@@ -642,13 +642,13 @@ class Scrivania_Collaborativa_API
         $user_data = get_userdata($user_id);
         $is_admin = (intval($session->creatore_id) === $user_id);
         if ($is_admin && (!function_exists('scrivania_user_can_create_session') || !scrivania_user_can_create_session($user_id))) {
-            return new WP_Error('membership_required', 'La gestione della Scrivania richiede un piano Professional o Gold.', array('status' => 403));
+            return new WP_Error('membership_required', __('La gestione della Scrivania richiede un piano Professional o Gold.', 'scrivania-collaborativa-api'), array('status' => 403));
         }
         $invite_role = 'viewer';
         if (!$is_admin) {
             $invite_row = $this->get_invite_row_for_user($session_id, $user_id, $user_data ? $user_data->user_email : '');
             if (!$this->invite_is_active($invite_row)) {
-                return new WP_Error('not_authorized', 'Non sei autorizzato a modificare questa sessione', array('status' => 403));
+                return new WP_Error('not_authorized', __('Non sei autorizzato a modificare questa sessione', 'scrivania-collaborativa-api'), array('status' => 403));
             }
             if (!empty($invite_row['role'])) {
                 $invite_role = $invite_row['role'];
@@ -658,7 +658,7 @@ class Scrivania_Collaborativa_API
         $role = $is_admin ? 'admin' : $invite_role;
         $can_write = in_array($role, array('admin', 'editor'), true);
         if (!$can_write) {
-            return new WP_Error('not_authorized', 'Non sei autorizzato a modificare questa sessione', array('status' => 403));
+            return new WP_Error('not_authorized', __('Non sei autorizzato a modificare questa sessione', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         $normalized_cards = $this->normalize_snapshot_cards($carte, $effective_deck_id);
@@ -674,7 +674,7 @@ class Scrivania_Collaborativa_API
         }
         $base_version = intval($params['base_version'] ?? $current_version);
         if ($base_version !== $current_version) {
-            return new WP_Error('version_conflict', 'Conflitto di versione', array(
+            return new WP_Error('version_conflict', __('Conflitto di versione', 'scrivania-collaborativa-api'), array(
                 'status' => 409,
                 'current_version' => $current_version
             ));
@@ -720,7 +720,7 @@ class Scrivania_Collaborativa_API
 
         return array(
             'success' => true,
-            'message' => 'Sessione aggiornata con successo',
+            'message' => __('Sessione aggiornata con successo', 'scrivania-collaborativa-api'),
             'state_version' => $new_version,
         );
     }
@@ -731,20 +731,20 @@ class Scrivania_Collaborativa_API
     public function get_snapshot($request) {
         $session_id = intval($request['session_id'] ?? 0);
         if ($session_id <= 0) {
-            return new WP_Error('session_id_missing', 'ID sessione mancante', array('status' => 400));
+            return new WP_Error('session_id_missing', __('ID sessione mancante', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         $user_id = get_current_user_id();
         $user_data = get_userdata($user_id);
         if (!$this->user_can_read_session($session_id, $user_id, $user_data ? $user_data->user_email : '')) {
-            return new WP_Error('not_authorized', 'Non autorizzato', array('status' => 403));
+            return new WP_Error('not_authorized', __('Non autorizzato', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         global $wpdb;
         $table = $wpdb->prefix . 'scrivania_sessioni';
         $session = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $session_id), ARRAY_A);
         if (!$session) {
-            return new WP_Error('session_not_found', 'Sessione non trovata', array('status' => 404));
+            return new WP_Error('session_not_found', __('Sessione non trovata', 'scrivania-collaborativa-api'), array('status' => 404));
         }
 
         $sessione = json_decode($session['impostazioni'] ?? '{}', true);
@@ -798,27 +798,27 @@ class Scrivania_Collaborativa_API
         }
 
         if ($session_id <= 0 || $target_user_id <= 0) {
-            return new WP_Error('bad_request', 'Parametri mancanti', array('status' => 400));
+            return new WP_Error('bad_request', __('Parametri mancanti', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         global $wpdb;
         $table_sessions = $wpdb->prefix . 'scrivania_sessioni';
         $session = $wpdb->get_row($wpdb->prepare("SELECT id, creatore_id FROM {$table_sessions} WHERE id = %d", $session_id), ARRAY_A);
         if (!$session) {
-            return new WP_Error('session_not_found', 'Sessione non trovata', array('status' => 404));
+            return new WP_Error('session_not_found', __('Sessione non trovata', 'scrivania-collaborativa-api'), array('status' => 404));
         }
 
         $current_user_id = get_current_user_id();
         if (intval($session['creatore_id']) !== intval($current_user_id)
             || !function_exists('scrivania_user_can_create_session')
             || !scrivania_user_can_create_session($current_user_id)) {
-            return new WP_Error('not_authorized', 'Solo l\'admin può gestire i permessi', array('status' => 403));
+            return new WP_Error('not_authorized', __('Solo l\'admin può gestire i permessi', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         $action = isset($params['action']) ? sanitize_text_field($params['action']) : '';
         $new_role = isset($params['role']) ? sanitize_text_field($params['role']) : '';
         if ($action !== 'remove' && !in_array($new_role, array('viewer', 'editor'), true)) {
-            return new WP_Error('bad_request', 'Ruolo non valido', array('status' => 400));
+            return new WP_Error('bad_request', __('Ruolo non valido', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         $inviti_table = $wpdb->prefix . 'scrivania_invitati';
@@ -864,21 +864,21 @@ class Scrivania_Collaborativa_API
     public function list_session_members($request) {
         $session_id = intval($request['session_id'] ?? 0);
         if ($session_id <= 0) {
-            return new WP_Error('bad_request', 'Sessione non valida', array('status' => 400));
+            return new WP_Error('bad_request', __('Sessione non valida', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         global $wpdb;
         $table_sessions = $wpdb->prefix . 'scrivania_sessioni';
         $session = $wpdb->get_row($wpdb->prepare("SELECT id, creatore_id FROM {$table_sessions} WHERE id = %d", $session_id), ARRAY_A);
         if (!$session) {
-            return new WP_Error('session_not_found', 'Sessione non trovata', array('status' => 404));
+            return new WP_Error('session_not_found', __('Sessione non trovata', 'scrivania-collaborativa-api'), array('status' => 404));
         }
 
         $current_user_id = get_current_user_id();
         if (intval($session['creatore_id']) !== intval($current_user_id)
             || !function_exists('scrivania_user_can_create_session')
             || !scrivania_user_can_create_session($current_user_id)) {
-            return new WP_Error('not_authorized', 'Solo l\'admin può vedere i permessi dei membri', array('status' => 403));
+            return new WP_Error('not_authorized', __('Solo l\'admin può vedere i permessi dei membri', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         $members = array();
@@ -941,14 +941,14 @@ class Scrivania_Collaborativa_API
         $raw_deck_id = $params['mazzo_id'] ?? ($params['mazzoId'] ?? 0);
         $deck = function_exists('scrivania_get_deck') ? scrivania_get_deck($raw_deck_id) : null;
         if (!is_array($deck)) {
-            return new WP_Error('invalid_deck', 'Il mazzo selezionato non è valido.', array('status' => 400));
+            return new WP_Error('invalid_deck', __('Il mazzo selezionato non è valido.', 'scrivania-collaborativa-api'), array('status' => 400));
         }
         $deck_id = intval($deck['id']);
 
         $user_id = get_current_user_id();
 
         if (!class_exists('Scrivania_Ajax')) {
-            return new WP_Error('session_service_unavailable', 'Servizio di creazione sessione non disponibile.', array('status' => 503));
+            return new WP_Error('session_service_unavailable', __('Servizio di creazione sessione non disponibile.', 'scrivania-collaborativa-api'), array('status' => 503));
         }
 
         $session_result = Scrivania_Ajax::create_session_for_user($user_id, $deck_id);
@@ -968,7 +968,7 @@ class Scrivania_Collaborativa_API
             'success' => true,
             'session_id' => $session_id,
             'token' => $token,
-            'message' => 'Sessione creata con successo'
+            'message' => __('Sessione creata con successo', 'scrivania-collaborativa-api')
         );
     }
 

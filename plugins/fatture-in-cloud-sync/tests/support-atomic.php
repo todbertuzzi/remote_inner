@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Real SQL semantics in SQLite; only INSERT IGNORE syntax is translated. Not a MySQL certification. */
 class AtomicOptionsDatabase {
     public $options = 'wp_options';

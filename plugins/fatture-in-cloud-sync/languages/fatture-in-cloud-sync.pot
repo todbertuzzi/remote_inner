@@ -1,0 +1,329 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: fatture-in-cloud-sync\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: fatture-in-cloud-sync\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: includes/class-pmpro-fic-billing.php:139
+msgid "Accedi con l’account associato a questo checkout."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:298
+msgid "Acquisto come"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:320
+msgid "Acquisto per la mia attività professionale e sono stabilito nel Paese di fatturazione indicato."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:154
+msgid "Aggiorna Paid Memberships Pro per salvare i dati di fatturazione."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:92
+msgid "Al momento gli acquisti sono disponibili con indirizzo di fatturazione in Italia."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:299
+msgid "Azienda / professionista"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:215
+msgid "B2B UE verificato: IVA italiana non applicata."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:314
+msgid "CAP"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:315
+msgid "Città"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:318
+msgid "Codice destinatario (facoltativo)"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:294 includes/class-pmpro-fic-billing.php:313
+msgid "Codice fiscale"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:294
+msgid "Codice fiscale (facoltativo)"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:309
+msgid "Cognome"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:96
+msgid "Completa indirizzo, CAP italiano di 5 cifre, città e sigla della provincia."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:79
+msgid "Completa ragione sociale e indirizzo di fatturazione estero."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:82
+msgid "Conferma che acquisti il servizio per la tua attività professionale e che sei stabilito nel Paese di fatturazione indicato."
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:39
+msgid "Controlla la partita IVA e il Paese di fatturazione."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:281 includes/class-pmpro-fic-billing.php:294
+msgid "Dati di fatturazione"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:250 includes/class-pmpro-fic-billing.php:258
+msgid "Dati di fatturazione non salvati"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:313
+msgid "Email per la fatturazione"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:281
+msgid "Email:"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:224
+msgid "Gli importi del pagamento sono cambiati. Ricarica il checkout prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:143
+msgid "I dati di fatturazione di questo checkout non sono disponibili. Riparti dalla scelta del piano prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:237
+msgid "I dati fiscali salvati sono diversi dal checkout. Contatta l’assistenza prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:222
+msgid "I prezzi del piano sono al netto dell’IVA. Per la fatturazione in Italia:"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:327
+msgid "IVA italiana: 0,00 EUR"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:41
+msgid "Il calcolo IVA è disponibile soltanto con PayPal Sandbox e valuta EUR. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:167
+msgid "Il calcolo delle imposte non è coerente. Contatta l’assistenza prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:107
+msgid "Il codice destinatario deve contenere 7 caratteri alfanumerici."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:106
+msgid "Il codice fiscale indicato non è valido."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:171
+msgid "Il modulo di fatturazione è scaduto. Ricarica la pagina e riprova."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:163
+msgid "Il prezzo è cambiato. Riparti dal checkout prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:52
+msgid "Importo del piano non valido. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:250 includes/class-pmpro-fic-billing.php:258
+msgid "Impossibile salvare i dati di fatturazione. Riparti dal checkout prima di completare il pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:314
+msgid "Indirizzo e numero civico"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:296
+msgid "Inserisci i dati dell’intestatario della fattura. Attualmente sono disponibili indirizzi di fatturazione in Italia."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:295
+msgid "Inserisci i dati dell’intestatario della fattura. Per le aziende UE abilitate, verifica VIES e conferma il riepilogo prima di pagare. Le altre casistiche estere richiedono assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:104
+msgid "Inserisci la ragione sociale o il nome del professionista."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:98
+msgid "Inserisci nome e cognome per la fatturazione."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:99
+msgid "Inserisci un codice fiscale valido."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:108
+msgid "Inserisci un indirizzo PEC valido oppure lascia il campo vuoto."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:78 includes/class-pmpro-fic-billing.php:94
+msgid "Inserisci un indirizzo email di fatturazione valido."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:105
+msgid "Inserisci una partita IVA italiana valida di 11 cifre."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:188 includes/class-pmpro-fic-billing.php:281 includes/class-pmpro-fic-billing.php:316
+msgid "Italia"
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:78
+msgid "La partita IVA non risulta valida per operazioni UE nel VIES. Contatta l’assistenza prima del pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:144
+msgid "La regola fiscale non corrisponde all’ordine. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:163 includes/class-pmpro-fic-billing.php:217
+msgid "La verifica VIES è scaduta. Riparti dal checkout prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:309
+msgid "Nome"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:216 includes/class-pmpro-fic-checkout-tax.php:223 includes/class-pmpro-fic-billing.php:325
+msgid "Ogni rinnovo"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:318
+msgid "PEC (facoltativa)"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:302 includes/class-pmpro-fic-billing.php:316
+msgid "Paese di fatturazione"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:216 includes/class-pmpro-fic-checkout-tax.php:223 includes/class-pmpro-fic-billing.php:325
+msgid "Pagamento iniziale"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:152
+msgid "Pagamento non compatibile con la regola fiscale salvata. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:311
+msgid "Partita IVA (con prefisso per altri Paesi UE)"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:199
+msgid "Per acquistare come azienda o professionista di un altro Paese UE, contatta l’assistenza per la verifica della partita IVA e del trattamento fiscale prima del pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:201
+msgid "Per acquistare con un indirizzo di fatturazione fuori dall’Italia, contatta l’assistenza prima del pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:229
+msgid "Per aziende e professionisti UE, il totale senza IVA italiana sarà mostrato dopo la verifica VIES e prima del pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:306
+msgid "Per la fatturazione estera contatta l’assistenza prima del pagamento. Per aziende e professionisti UE è necessaria anche la verifica della partita IVA."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:229
+msgid "Per la fatturazione estera è necessaria assistenza prima del pagamento."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:60
+msgid "Piano non disponibile."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:220
+msgid "Piano o metodo di pagamento cambiato. Riparti dal checkout."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:299
+msgid "Privato"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:315
+msgid "Provincia / regione (sigla per Italia)"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:177
+msgid "Questo checkout richiede il pagamento PayPal. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:67
+msgid "Questo piano richiede una verifica prima dell’acquisto. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:311
+msgid "Ragione sociale / nome del professionista"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:324
+msgid "Riepilogo B2B UE verificato"
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:75
+msgid "Scegli Privato oppure Azienda / professionista."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:322
+msgid "Se non hai codice destinatario o PEC, puoi lasciare entrambi vuoti."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:304
+msgid "Seleziona un Paese"
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:196
+msgid "Seleziona un Paese di fatturazione valido."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:176
+msgid "Un altro calcolo ha modificato l’IVA. Contatta l’assistenza prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:71
+msgid "Un campo di fatturazione supera la lunghezza consentita."
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:111
+msgid "VIES non conferma la corrispondenza tra partita IVA, intestatario e indirizzo. Contatta l’assistenza per la verifica dei dati."
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:57
+msgid "VIES è temporaneamente indisponibile. Riprova; se il problema persiste contatta l’assistenza prima di pagare."
+msgstr ""
+
+#: includes/class-pmpro-fic-billing.php:184
+msgid "Verifica VIES completata. Controlla il riepilogo B2B UE e conferma nuovamente per proseguire con PayPal."
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:96
+msgid "Verifica VIES del venditore non riuscita. Riprova o contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:182
+msgid "Verifica del pagamento"
+msgstr ""
+
+#: includes/class-pmpro-fic-vies.php:87
+msgid "Verifica fiscale del venditore non disponibile. Contatta l’assistenza."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:226
+#, php-format
+msgid "netto %1$s € + IVA 22%% %2$s € = totale %3$s €."
+msgstr ""
+
+#: includes/class-pmpro-fic-checkout-tax.php:44
+msgid "È già configurata un’imposta in PMPro. Contatta l’assistenza prima di procedere."
+msgstr ""
+

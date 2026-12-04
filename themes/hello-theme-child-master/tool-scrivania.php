@@ -19,8 +19,8 @@ if (!is_user_logged_in()) {
     get_header();
     $current_url = add_query_arg(null, null);
     echo '<div class="site-main-fw"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-    echo '<h2>Devi effettuare l\'accesso per utilizzare questo strumento</h2>';
-    echo '<p>Accedi con l\'account corretto per continuare e riaprire questa sessione.</p>';
+    echo ('<h2>' . esc_html__('Devi effettuare l\'accesso per utilizzare questo strumento', 'hello-elementor-child') . '</h2>');
+    echo ('<p>' . esc_html__('Accedi con l\'account corretto per continuare e riaprire questa sessione.', 'hello-elementor-child') . '</p>');
     wp_login_form(array(
         'redirect' => esc_url($current_url),
     ));
@@ -44,7 +44,7 @@ $token = isset($_GET['token']) ? sanitize_text_field($_GET['token']) : '';
 if (empty($token) && !$can_manage_scrivania) {
     status_header(403);
     get_header();
-    echo '<main class="site-main"><div class="container"><h2>Accesso riservato</h2><p>Per utilizzare la tua Scrivania è necessario un piano Professional o Gold. Per partecipare come invitato, apri il link del tuo invito.</p></div></main>';
+    echo ('<main class="site-main"><div class="container"><h2>' . esc_html__('Accesso riservato', 'hello-elementor-child') . '</h2><p>' . esc_html__('Per utilizzare la tua Scrivania è necessario un piano Professional o Gold. Per partecipare come invitato, apri il link del tuo invito.', 'hello-elementor-child') . '</p></div></main>');
     get_footer();
     exit;
 }
@@ -64,7 +64,7 @@ if (empty($token)) {
     } else {
         get_header();
         // Se siamo qui, l'utente non ha né token né sessioni esistenti
-        echo '<div class="site-main-fw"><div class="container"><h2>Nessuna sessione disponibile</h2><p>Non hai sessioni attive e non hai specificato un token di invito.</p></div></div>';
+        echo ('<div class="site-main-fw"><div class="container"><h2>' . esc_html__('Nessuna sessione disponibile', 'hello-elementor-child') . '</h2><p>' . esc_html__('Non hai sessioni attive e non hai specificato un token di invito.', 'hello-elementor-child') . '</p></div></div>');
         get_footer();
         exit;
     }
@@ -90,16 +90,16 @@ if (!$session) {
     if ($invito) {
         get_header();
         echo '<div class="site-main-fw"><div class="container" style="max-width:800px; margin:0 auto; padding:2rem;">';
-        echo '<h2>Link invito</h2>';
-        echo '<p>Per accedere devi usare il link di invito e completare la verifica email.</p>';
-        echo '<p><a class="button button-primary" href="' . esc_url(home_url('/invito-scrivania/?token=' . urlencode($token))) . '">Vai alla pagina invito</a></p>';
+        echo ('<h2>' . esc_html__('Link invito', 'hello-elementor-child') . '</h2>');
+        echo ('<p>' . esc_html__('Per accedere devi usare il link di invito e completare la verifica email.', 'hello-elementor-child') . '</p>');
+        echo '<p><a class="button button-primary" href="' . esc_url(home_url('/invito-scrivania/?token=' . urlencode($token))) . ('">' . esc_html__('Vai alla pagina invito', 'hello-elementor-child') . '</a></p>');
         echo '</div></div>';
         get_footer();
         exit;
     }
 
     get_header();
-    echo '<div class="site-main"><div class="container"><h2>Token non valido</h2><p>Il token specificato non corrisponde a nessuna sessione.</p></div></div>';
+    echo ('<div class="site-main"><div class="container"><h2>' . esc_html__('Token non valido', 'hello-elementor-child') . '</h2><p>' . esc_html__('Il token specificato non corrisponde a nessuna sessione.', 'hello-elementor-child') . '</p></div></div>');
     get_footer();
     exit;
 }
@@ -108,7 +108,7 @@ $is_creator = (intval($session->creatore_id) === intval($current_user_id));
 if ($is_creator && !$can_manage_scrivania) {
     status_header(403);
     get_header();
-    echo '<main class="site-main"><div class="container"><h2>Accesso riservato</h2><p>Per aprire le tue sessioni Scrivania è necessario un piano Professional o Gold.</p></div></main>';
+    echo ('<main class="site-main"><div class="container"><h2>' . esc_html__('Accesso riservato', 'hello-elementor-child') . '</h2><p>' . esc_html__('Per aprire le tue sessioni Scrivania è necessario un piano Professional o Gold.', 'hello-elementor-child') . '</p></div></main>');
     get_footer();
     exit;
 }
@@ -256,29 +256,29 @@ if (!$is_creator && !$is_invited) {
     // Messaggio pensato per ridurre i falsi “bug”: spesso si apre il link sessione (del creatore)
     // con un account diverso da quello che ha creato la sessione o da quello invitato.
     echo '<div class="site-main-fw"><div class="container" style="max-width:900px; margin:0 auto; padding:2rem;">';
-    echo '<h2>Non autorizzato</h2>';
-    echo '<p>Non sei autorizzato a partecipare a questa sessione.</p>';
-    echo '<p><strong>Sei loggato come:</strong> ' . $who . '</p>';
-    echo '<p><strong>Sessione:</strong> ID ' . intval($session->id) . ' &middot; <strong>Creatore:</strong> utente ID ' . intval($session->creatore_id) . '</p>';
+    echo ('<h2>' . esc_html__('Non autorizzato', 'hello-elementor-child') . '</h2>');
+    echo ('<p>' . esc_html__('Non sei autorizzato a partecipare a questa sessione.', 'hello-elementor-child') . '</p>');
+    echo ('<p><strong>' . esc_html__('Sei loggato come:', 'hello-elementor-child') . '</strong> ') . $who . '</p>';
+    echo ('<p><strong>' . esc_html__('Sessione:', 'hello-elementor-child') . '</strong> ' . esc_html__('ID', 'hello-elementor-child') . ' ') . intval($session->id) . (' &middot; <strong>' . esc_html__('Creatore:', 'hello-elementor-child') . '</strong> ' . esc_html__('utente ID', 'hello-elementor-child') . ' ') . intval($session->creatore_id) . '</p>';
     if (!empty($_SERVER['HTTP_HOST'])) {
-        echo '<p><strong>Host:</strong> ' . esc_html((string) $_SERVER['HTTP_HOST']) . '</p>';
+        echo ('<p><strong>' . esc_html__('Host:', 'hello-elementor-child') . '</strong> ') . esc_html((string) $_SERVER['HTTP_HOST']) . '</p>';
     }
 
     echo '<hr style="margin:1.5rem 0;" />';
-    echo '<p><strong>Possibili cause:</strong></p>';
+    echo ('<p><strong>' . esc_html__('Possibili cause:', 'hello-elementor-child') . '</strong></p>');
     echo '<ul style="margin-left:1.2rem; list-style:disc;">';
-    echo '<li>Questo è un <strong>link di sessione</strong> (usato dal creatore) e stai usando un account diverso dal creatore.</li>';
-    echo '<li>Non risulti tra gli <strong>invitati</strong> (oppure l’invito è stato revocato).</li>';
+    echo '<li>' . wp_kses_post(__('Questo è un <strong>link di sessione</strong> (usato dal creatore) e stai usando un account diverso dal creatore.', 'hello-elementor-child')) . '</li>';
+    echo '<li>' . wp_kses_post(__('Non risulti tra gli <strong>invitati</strong> (oppure l’invito è stato revocato).', 'hello-elementor-child')) . '</li>';
     echo '</ul>';
 
-    echo '<p style="margin-top:1rem;"><strong>Cosa fare:</strong></p>';
+    echo ('<p style="margin-top:1rem;"><strong>' . esc_html__('Cosa fare:', 'hello-elementor-child') . '</strong></p>');
     echo '<ul style="margin-left:1.2rem; list-style:disc;">';
-    echo '<li>Se hai ricevuto un invito via email, apri il link <strong>/invito-scrivania/?token=...</strong> (quello dell’invito), non questo.</li>';
-    echo '<li>Se sei il creatore della sessione, prova ad aprire <a href="' . esc_url(home_url('/tool-scrivania/')) . '">Tool Scrivania</a> senza token.</li>';
+    echo '<li>' . wp_kses_post(__('Se hai ricevuto un invito via email, apri il link <strong>/invito-scrivania/?token=...</strong> (quello dell’invito), non questo.', 'hello-elementor-child')) . '</li>';
+    echo '<li>' . wp_kses_post(sprintf(__('Se sei il creatore della sessione, prova ad aprire <a href="%s">Tool Scrivania</a> senza token.', 'hello-elementor-child'), esc_url(home_url('/tool-scrivania/')))) . '</li>';
     echo '</ul>';
 
     $logout_url = wp_logout_url(add_query_arg(null, null));
-    echo '<p style="margin-top:1rem;"><a class="button button-primary" href="' . esc_url($logout_url) . '">Esci e accedi con un altro account</a></p>';
+    echo '<p style="margin-top:1rem;"><a class="button button-primary" href="' . esc_url($logout_url) . ('">' . esc_html__('Esci e accedi con un altro account', 'hello-elementor-child') . '</a></p>');
     echo '</div></div>';
     get_footer();
     exit;
@@ -314,7 +314,7 @@ $safe_ajax_url = admin_url('admin-ajax.php');
         <!--  data-user-id="<?php //echo esc_attr($current_user); 
                             ?>" -->
         <div id="scrivania-loading" class="loading-message" style="text-align: center; padding: 50px;">
-            <p>Caricamento della scrivania collaborativa...</p>
+            <p><?php echo esc_html__('Caricamento della scrivania collaborativa...', 'hello-elementor-child'); ?></p>
             <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid rgba(0,0,0,.1); border-radius: 50%; border-top-color: #09d; animation: spin 1s linear infinite;"></div>
         </div>
 

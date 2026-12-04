@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /**
  * Regression test for the real API handlers, with WordPress/database doubles.
  * Run: php plugins/scrivania-collaborativa-api/tests/editor-permissions.php

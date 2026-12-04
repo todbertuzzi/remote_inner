@@ -33,8 +33,8 @@ if (empty($invites)) {
     ?>
     <main id="content" class="site-main">
         <div class="dashboard-pro">
-            <h2>Accesso riservato</h2>
-            <p>Questa pagina è disponibile solo per utenti che hanno ricevuto un invito attivo.</p>
+            <h2><?php echo esc_html__('Accesso riservato', 'hello-elementor-child'); ?></h2>
+            <p><?php echo esc_html__('Questa pagina è disponibile solo per utenti che hanno ricevuto un invito attivo.', 'hello-elementor-child'); ?></p>
         </div>
     </main>
     <?php
@@ -46,26 +46,26 @@ get_header(); ?>
 
 <main id="content" class="site-main">
     <div class="dashboard-pro">
-        <h2>I miei inviti (Scrivania)</h2>
+        <h2><?php echo esc_html__('I miei inviti (Scrivania)', 'hello-elementor-child'); ?></h2>
 
         <p style="margin: 0.5rem 0 1rem; color:#444;">
-            Qui trovi gli inviti attivi ricevuti per il Tool Scrivania.
+            <?php echo esc_html__('Qui trovi gli inviti attivi ricevuti per il Tool Scrivania.', 'hello-elementor-child'); ?>
         </p>
 
         <table class="scrivania-invites-table" style="width:100%; border-collapse: collapse; background:#fff;">
             <thead>
                 <tr>
-                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;">Sessione</th>
-                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;">Quando</th>
-                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;">Ruolo</th>
-                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;">Invitato da</th>
-                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;">Azione</th>
+                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;"><?php echo esc_html__('Sessione', 'hello-elementor-child'); ?></th>
+                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;"><?php echo esc_html__('Quando', 'hello-elementor-child'); ?></th>
+                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;"><?php echo esc_html__('Ruolo', 'hello-elementor-child'); ?></th>
+                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;"><?php echo esc_html__('Invitato da', 'hello-elementor-child'); ?></th>
+                    <th style="border:1px solid #ddd; padding:8px; background:#f3f3f3;"><?php echo esc_html__('Azione', 'hello-elementor-child'); ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($invites as $inv):
                     $session_id = intval($inv['session_id'] ?? 0);
-                    $session_name = !empty($inv['session_name']) ? (string) $inv['session_name'] : ('Sessione #' . $session_id);
+                    $session_name = !empty($inv['session_name']) ? (string) $inv['session_name'] : (__('Sessione #', 'hello-elementor-child') . $session_id);
                     $data = !empty($inv['data_invito']) ? (string) $inv['data_invito'] : '';
                     $ora = !empty($inv['ora_invito']) ? (string) $inv['ora_invito'] : '';
                     $role = !empty($inv['invite_role']) ? (string) $inv['invite_role'] : 'viewer';
@@ -86,7 +86,7 @@ get_header(); ?>
                     <tr>
                         <td style="border:1px solid #ddd; padding:8px;">
                             <strong><?php echo esc_html($session_name); ?></strong><br />
-                            <span style="color:#666;">Sessione ID <?php echo intval($session_id); ?></span>
+                            <span style="color:#666;"><?php echo esc_html__('Sessione ID', 'hello-elementor-child'); ?> <?php echo intval($session_id); ?></span>
                         </td>
                         <td style="border:1px solid #ddd; padding:8px;">
                             <?php echo esc_html($when); ?>
@@ -98,14 +98,14 @@ get_header(); ?>
                             <?php if (!empty($inviter_name)): ?>
                                 <?php echo esc_html($inviter_name); ?>
                                 <?php if ($inviter_id > 0): ?>
-                                    <span style="color:#666;">(ID <?php echo intval($inviter_id); ?>)</span>
+                                    <span style="color:#666;"><?php echo esc_html__('(ID', 'hello-elementor-child'); ?> <?php echo intval($inviter_id); ?>)</span>
                                 <?php endif; ?>
                             <?php else: ?>
                                 <span style="color:#666;">-</span>
                             <?php endif; ?>
                         </td>
                         <td style="border:1px solid #ddd; padding:8px;">
-                            <a class="button button-primary" href="<?php echo esc_url($access_url); ?>">Accedi</a>
+                            <a class="button button-primary" href="<?php echo esc_url($access_url); ?>"><?php echo esc_html__('Accedi', 'hello-elementor-child'); ?></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

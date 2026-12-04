@@ -1,0 +1,479 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: scrivania-collaborativa-api\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: scrivania-collaborativa-api\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: includes/class-scrivania-api.php:137
+msgid "'revoked'"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:957
+msgid "(sei il creatore)."
+msgstr ""
+
+#: languages/frontend-js.php:7
+msgid "Accesso revocato"
+msgstr ""
+
+#: languages/frontend-js.php:8
+msgid "Admin"
+msgstr ""
+
+#: languages/frontend-js.php:9
+msgid "Apri pannello partecipanti"
+msgstr ""
+
+#: includes/class-scrivania-api.php:294
+msgid "Autenticazione richiesta."
+msgstr ""
+
+#: languages/frontend-js.php:10
+msgid "Cambia sfondo"
+msgstr ""
+
+#: includes/class-scrivania-api.php:324
+msgid "Canale non consentito"
+msgstr ""
+
+#: languages/frontend-js.php:11
+msgid "Caricamento permessi…"
+msgstr ""
+
+#: languages/frontend-js.php:12
+msgid "Caricamento sessione..."
+msgstr ""
+
+#: languages/frontend-js.php:13
+msgid "Chiudi pannello partecipanti"
+msgstr ""
+
+#: languages/frontend-js.php:14
+msgid "Chiudi partecipanti"
+msgstr ""
+
+#: includes/class-scrivania-api.php:677
+msgid "Conflitto di versione"
+msgstr ""
+
+#: languages/frontend-js.php:15
+msgid "Connessione non attiva"
+msgstr ""
+
+#: languages/frontend-js.php:16
+msgid "Consenti modifica"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:17
+msgid "Consenti modifica scrivania a {name}"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:809
+msgid "Data o orario non validi."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:731
+msgid "Dati invito incompleti"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:803
+msgid "Dati mancanti o non validi."
+msgstr ""
+
+#: languages/frontend-js.php:18
+msgid "Editor"
+msgstr ""
+
+#: languages/frontend-js.php:19
+msgid "Elenco partecipanti non disponibile"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:695
+msgid "Errore DB durante reinvito"
+msgstr ""
+
+#: languages/frontend-js.php:20
+msgid "Errore avvio scrivania"
+msgstr ""
+
+#: languages/frontend-js.php:21
+msgid "Errore caricamento ruoli"
+msgstr ""
+
+#: languages/frontend-js.php:22
+msgid "Errore inizializzazione"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:23
+msgid "Errore nel caricamento della sessione ({status}): {message}"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:267
+msgid "Errore nella creazione della sessione."
+msgstr ""
+
+#: languages/frontend-js.php:24
+msgid "Fronte carta"
+msgstr ""
+
+#: languages/frontend-js.php:25
+msgid "Gira carta"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:955
+msgid "Gli invitati entreranno invece dal loro link"
+msgstr ""
+
+#: includes/class-scrivania-api.php:582 includes/class-scrivania-api.php:734
+msgid "ID sessione mancante"
+msgstr ""
+
+#: includes/class-scrivania-api.php:463
+msgid "Identificativo carta non valido o duplicato."
+msgstr ""
+
+#: includes/class-scrivania-api.php:617
+msgid "Il mazzo non può essere modificato dopo la creazione della sessione."
+msgstr ""
+
+#: includes/class-scrivania-api.php:944 includes/class-scrivania-ajax.php:251 includes/class-scrivania-ajax.php:797
+msgid "Il mazzo selezionato non è valido."
+msgstr ""
+
+#: languages/frontend-js.php:26
+msgid "Il proprietario della sessione ha revocato i tuoi permessi. Ricarica la pagina o contatta l’admin."
+msgstr ""
+
+#: includes/class-scrivania-api.php:299 includes/class-scrivania-ajax.php:247
+msgid "Il tuo piano non consente di creare sessioni Scrivania."
+msgstr ""
+
+#: languages/frontend-js.php:27
+msgid "Impossibile aggiornare i permessi. Riprova tra poco."
+msgstr ""
+
+#: languages/frontend-js.php:28
+msgid "In attesa dei partecipanti"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:737
+msgid "Invio email fallito"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:950
+msgid "Inviti inviati:"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:465 includes/class-scrivania-ajax.php:525 includes/class-scrivania-ajax.php:639
+msgid "Invito non trovato"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:742
+msgid "Invito reinviato"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:565 includes/class-scrivania-ajax.php:603
+msgid "Invito revocato"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:780
+msgid "La Scrivania richiede un piano Professional o Gold."
+msgstr ""
+
+#: includes/class-scrivania-api.php:520 includes/class-scrivania-api.php:645 includes/class-scrivania-ajax.php:68
+msgid "La gestione della Scrivania richiede un piano Professional o Gold."
+msgstr ""
+
+#: includes/class-scrivania-api.php:450
+msgid "La sessione contiene troppe carte."
+msgstr ""
+
+#: languages/frontend-js.php:29
+msgid "Le persone collegate compariranno qui."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:954
+msgid "Link per accedere alla sessione (solo creatore):"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:957
+msgid "Link sessione non disponibile: apri"
+msgstr ""
+
+#: includes/class-scrivania-api.php:447
+msgid "Lo stato delle carte non è valido."
+msgstr ""
+
+#: languages/frontend-js.php:30
+msgid "L’elenco si aggiornerà quando la connessione sarà disponibile."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:187
+msgid "Mazzo 0 (verticale)"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:188
+msgid "Mazzo 1 (orizzontale 4/3)"
+msgstr ""
+
+#: languages/frontend-js.php:31
+msgid "Mazzo:"
+msgstr ""
+
+#: languages/frontend-js.php:32
+msgid "Modifica attiva"
+msgstr ""
+
+#: languages/frontend-js.php:33
+msgid "Mostra barra carte"
+msgstr ""
+
+#: languages/frontend-js.php:34
+msgid "Nascondi barra carte"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:828
+msgid "Nessun contatto valido."
+msgstr ""
+
+#: includes/class-scrivania-api.php:334 includes/class-scrivania-api.php:740 includes/class-scrivania-ajax.php:475 includes/class-scrivania-ajax.php:534 includes/class-scrivania-ajax.php:652
+msgid "Non autorizzato"
+msgstr ""
+
+#: includes/class-scrivania-api.php:651 includes/class-scrivania-api.php:661
+msgid "Non sei autorizzato a modificare questa sessione"
+msgstr ""
+
+#: includes/class-scrivania-api.php:526
+msgid "Non sei autorizzato a partecipare a questa sessione"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:73
+msgid "Nonce non valido"
+msgstr ""
+
+#: languages/frontend-js.php:35
+msgid "Osservatore"
+msgstr ""
+
+#: includes/class-scrivania-api.php:318 includes/class-scrivania-api.php:801
+msgid "Parametri mancanti"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:445 includes/class-scrivania-ajax.php:512 includes/class-scrivania-ajax.php:616
+msgid "Parametri non validi"
+msgstr ""
+
+#: languages/frontend-js.php:36
+msgid "Partecipante"
+msgstr ""
+
+#: languages/frontend-js.php:37
+msgid "Partecipanti"
+msgstr ""
+
+#: languages/frontend-js.php:38
+msgid "Partecipanti alla scrivania"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:39
+msgid "Persone online: {count}"
+msgstr ""
+
+#: languages/frontend-js.php:40
+msgid "Proprietario"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:818
+msgid "Puoi invitare al massimo 8 utenti alla Scrivania."
+msgstr ""
+
+#: includes/class-scrivania-api.php:345
+msgid "Pusher non è configurato"
+msgstr ""
+
+#: languages/frontend-js.php:41
+msgid "Può aggiungere, modificare e rimuovere carte"
+msgstr ""
+
+#: languages/frontend-js.php:42
+msgid "Può solo osservare la scrivania"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:742
+msgid "Reinvito inviato"
+msgstr ""
+
+#: languages/frontend-js.php:43
+msgid "Retro carta"
+msgstr ""
+
+#: languages/frontend-js.php:44
+msgid "Revoca"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:45
+msgid "Revoca accesso a {name}"
+msgstr ""
+
+#: languages/frontend-js.php:46
+msgid "Revocare l'accesso a questo utente?"
+msgstr ""
+
+#: languages/frontend-js.php:47
+msgid "Ricarica"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:774
+msgid "Richiesta non valida o scaduta. Ricarica la pagina e riprova."
+msgstr ""
+
+#: languages/frontend-js.php:48
+msgid "Ridimensiona carta"
+msgstr ""
+
+#: languages/frontend-js.php:49
+msgid "Rimuovi carta"
+msgstr ""
+
+#: includes/class-scrivania-api.php:371
+msgid "Risposta auth non valida"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:499
+msgid "Ruolo aggiornato"
+msgstr ""
+
+#: includes/class-scrivania-api.php:821
+msgid "Ruolo non valido"
+msgstr ""
+
+#: languages/frontend-js.php:50
+msgid "Ruota carta"
+msgstr ""
+
+#: languages/frontend-js.php:51
+msgid "Scegli chi può modificare la scrivania."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:456
+msgid "Schema non supporta la modifica del ruolo"
+msgstr ""
+
+#: includes/class-scrivania-api.php:951
+msgid "Servizio di creazione sessione non disponibile."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:332
+msgid "Sessione "
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:952
+#, php-format
+msgid "Sessione ID %1$d · Creatore ID %2$d"
+msgstr ""
+
+#: includes/class-scrivania-api.php:723
+msgid "Sessione aggiornata con successo"
+msgstr ""
+
+#: includes/class-scrivania-api.php:971
+msgid "Sessione creata con successo"
+msgstr ""
+
+#: includes/class-scrivania-api.php:747 includes/class-scrivania-api.php:808 includes/class-scrivania-api.php:874
+msgid "Sessione non trovata"
+msgstr ""
+
+#: includes/class-scrivania-api.php:511
+msgid "Sessione non trovata!"
+msgstr ""
+
+#: includes/class-scrivania-api.php:595
+msgid "Sessione non trovata!!"
+msgstr ""
+
+#: includes/class-scrivania-api.php:329 includes/class-scrivania-api.php:867
+msgid "Sessione non valida"
+msgstr ""
+
+#: includes/class-scrivania-api.php:815
+msgid "Solo l'admin può gestire i permessi"
+msgstr ""
+
+#: includes/class-scrivania-api.php:881
+msgid "Solo l'admin può vedere i permessi dei membri"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:951
+msgid "Stai invitando come utente ID"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:52
+msgid "Togli modifica scrivania a {name}"
+msgstr ""
+
+#: includes/class-scrivania-api.php:498
+msgid "Token mancante"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:957
+msgid "Tool Scrivania"
+msgstr ""
+
+#: languages/frontend-js.php:53
+msgid "Tu"
+msgstr ""
+
+#: includes/class-scrivania-api.php:457
+msgid "Una carta della sessione non è valida."
+msgstr ""
+
+#: languages/frontend-js.php:54
+msgid "Uno spazio condiviso, in tempo reale."
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:297 includes/class-scrivania-ajax.php:437 includes/class-scrivania-ajax.php:505 includes/class-scrivania-ajax.php:609 includes/class-scrivania-ajax.php:754
+msgid "Utente non loggato"
+msgstr ""
+
+#: includes/class-scrivania-ajax.php:769
+msgid "Utente non loggato."
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:55
+msgid "Utente {id}"
+msgstr ""
+
+#: languages/frontend-js.php:56
+msgid "Viewer"
+msgstr ""
+
+#: languages/frontend-js.php:57
+msgid "Zoom in"
+msgstr ""
+
+#: languages/frontend-js.php:58
+msgid "Zoom out"
+msgstr ""
+
+#: includes/class-scrivania-api.php:271
+msgid "\\d+)"
+msgstr ""
+
+#: includes/class-scrivania-api.php:280
+msgid "\\d+)/members"
+msgstr ""
+
+#: includes/class-scrivania-api.php:271
+msgid "\\d+)/members/(?P"
+msgstr ""
+
+#: includes/class-scrivania-api.php:253
+msgid "\\d+)/snapshot"
+msgstr ""
+

@@ -17,6 +17,22 @@ if (!is_user_logged_in()) {
 }
 
 $current_user = wp_get_current_user();
+
+// Elementor edits only the editorial area. Do not create a session or load Unity here.
+if (ipt_game_is_editorial_preview(get_the_ID())) {
+  get_header();
+  while (have_posts()) {
+    the_post();
+    $editor_title = function_exists('get_field') ? get_field('titolo_gioco', get_the_ID()) : '';
+    echo '<main class="site-main"><div class="container"><h1>' . esc_html($editor_title ?: get_the_title()) . '</h1>';
+    ipt_game_render_editorial(get_the_ID(), '', true);
+    echo '<div class="game-editorial-placeholder" role="note">' . esc_html__('Il gioco Unity apparirà qui nella pagina pubblicata. Modifica testi, immagini e istruzioni nell’area sopra.', 'hello-elementor-child') . '</div>';
+    echo '</div></main>';
+  }
+  get_footer();
+  return;
+}
+
 $invito_uuid = isset($_GET['invito_uuid']) ? sanitize_text_field(wp_unslash($_GET['invito_uuid'])) : '';
 // Il permalink senza invito apre un'anteprima personale, autorizzata dal plugin.
 // I link con invito continuano a seguire i normali controlli della sessione.
@@ -24,7 +40,7 @@ global $wpdb;
 if (!$invito_uuid) {
   $session = function_exists('gim_get_game_preview_session')
     ? gim_get_game_preview_session(get_the_ID(), $current_user)
-    : new WP_Error('preview_unavailable', 'Anteprima non disponibile: aggiorna il plugin Inviti Manager.', array('status' => 503));
+    : new WP_Error('preview_unavailable', __('Anteprima non disponibile: aggiorna il plugin Inviti Manager.', 'hello-elementor-child'), array('status' => 503));
   if (is_wp_error($session)) {
     status_header(function_exists('ipt_access_error_status') ? ipt_access_error_status($session) : 503);
     get_header();
@@ -42,13 +58,13 @@ if (!$invito_uuid) {
 if (!$session) {
   status_header(404);
   get_header();
-  echo '<main class="site-main"><div class="container"><h2>Sessione non trovata</h2></div></main>';
+  echo ('<main class="site-main"><div class="container"><h2>' . esc_html__('Sessione non trovata', 'hello-elementor-child') . '</h2></div></main>');
   get_footer();
   exit;
 }
 $access_result = function_exists('ipt_validate_game_session_access')
   ? ipt_validate_game_session_access($session, $current_user)
-  : new WP_Error('access_control_unavailable', 'Controllo accessi non disponibile.', array('status' => 503));
+  : new WP_Error('access_control_unavailable', __('Controllo accessi non disponibile.', 'hello-elementor-child'), array('status' => 503));
 
 if (is_wp_error($access_result)) {
   $status = function_exists('ipt_access_error_status')
@@ -83,27 +99,25 @@ $iframe_src = trim((string) get_field('unity_build_url', $session->gioco_id));
 if ($iframe_src === '') {
   status_header(500);
   get_header();
-  echo '<main class="site-main"><div class="container"><h2>Percorso Build Unity non configurato per questo gioco.</h2></div></main>';
+  echo ('<main class="site-main"><div class="container"><h2>' . esc_html__('Percorso Build Unity non configurato per questo gioco.', 'hello-elementor-child') . '</h2></div></main>');
   get_footer();
   exit;
 }
 
 get_header();
+while (have_posts()) : the_post();
 ?>
 <main class="site-main">
   <div class="container">
     <?php if ($is_game_preview): ?>
-      <p role="note" style="padding:12px 16px; border:1px solid #cddde8; border-radius:10px; background:#f0f6fa; color:#183858;">
-        <strong><?php echo $is_admin_preview ? 'Anteprima amministratore' : 'Anteprima del gioco'; ?></strong> · Puoi provare il gioco senza inviare inviti. L’anteprima è valida per un’ora.
-        <a href="<?php echo esc_url(get_permalink(intval($session->gioco_id))); ?>">Riapri anteprima</a>
-        · <a href="<?php echo esc_url(home_url('/dashboard-utente/')); ?>">Torna alla dashboard</a>
+      <p role="note" style="margin:0 0 16px; padding:8px 0; border-bottom:1px solid #e5e7eb; color:#5f6873; font-size:14px; line-height:1.6;">
+        <strong style="font-weight:500;"><?php echo $is_admin_preview ? esc_html__('Anteprima amministratore', 'hello-elementor-child') : esc_html__('Anteprima del gioco', 'hello-elementor-child'); ?></strong> <?php echo esc_html__('· Puoi provare il gioco senza inviare inviti.', 'hello-elementor-child'); ?>
+        · <a style="color:inherit; text-decoration:underline; text-underline-offset:2px;" href="<?php echo esc_url(home_url('/dashboard-utente/')); ?>"><?php echo esc_html__('Torna alla dashboard', 'hello-elementor-child'); ?></a>
       </p>
     <?php endif; ?>
     <h1><?php echo esc_html($titolo_gioco ?: get_the_title()); ?></h1>
 
-    <?php if ($descrizione_gioco): ?>
-      <p><?php echo esc_html($descrizione_gioco); ?></p>
-    <?php endif; ?>
+    <?php ipt_game_render_editorial(get_the_ID(), $descrizione_gioco); ?>
 
     <iframe
       id="unityGameFrame"
@@ -159,4 +173,5 @@ get_header();
   </div>
 </main>
 <?php
+endwhile;
 get_footer();

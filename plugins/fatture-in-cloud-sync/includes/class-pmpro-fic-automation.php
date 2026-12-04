@@ -6,11 +6,12 @@ final class PMPro_FIC_Automation {
     const CONFIG = 'pmpro_fic_automation';
     const INDEX = 'pmpro_fic_automation_recent';
     const HOOK = 'pmpro_fic_process_order';
-    const ACTIONS = ['plan_rules_save', 'renewal_auto_retry', 'auto_accounts', 'auto_enable', 'auto_pause', 'auto_retry', 'auto_run', 'auto_status', 'renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue'];
+    const ACTIONS = ['vies_renewal_check', 'plan_rules_save', 'renewal_auto_retry', 'auto_accounts', 'auto_enable', 'auto_pause', 'auto_retry', 'auto_run', 'auto_status', 'renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue'];
     private $plugin;
 
     public function __construct(PMPro_FattureInCloud_Sync $plugin) {
         $this->plugin = $plugin;
+        add_action(PMPro_FIC_EU_Renewals::HOOK, ['PMPro_FIC_EU_Renewals', 'check'], 10, 1);
         add_action('pmpro_added_order', [$this, 'on_new_order'], 40);
         add_action('pmpro_updated_order', [$this, 'on_updated_order'], 40);
         add_action('pmpro_after_checkout', [$this, 'after_checkout'], 40, 2);
@@ -245,7 +246,7 @@ final class PMPro_FIC_Automation {
             $document = $result['document'];
             $job['state'] = $document['status'] === 'created' ? 'created' : 'attention';
             $job['document_id'] = $document['document_id'];
-            $job['message'] = $document['status'] === 'created' ? 'Documento /TEST creato e associato all’ordine.' : 'Documento creato con totali da verificare. Controlla Fatture in Cloud.';
+            $job['message'] = $document['status'] === 'created' ? 'Documento di collaudo creato e associato all’ordine.' : 'Documento creato con totali da verificare. Controlla Fatture in Cloud.';
             if (!$this->save($job)) return;
             if ($job['state'] === 'created') $this->complete_authorization($job);
         } catch (Throwable $error) {
@@ -353,13 +354,14 @@ final class PMPro_FIC_Automation {
             if (!$this->save($job) || !$this->schedule((int) $id, 1)) return new WP_Error('storage', 'Impossibile programmare l’abilitazione. Verifica lo scheduler e riprova.');
             return ['message'=>'Abilitazione rinnovi riprogrammata. Il documento iniziale non viene ricreato.'];
         }
-        if (in_array($action, ['renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue'], true)) {
+        if (in_array($action, ['renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue', 'vies_renewal_check'], true)) {
             $id = $this->field($input, 'order_id');
             if (!preg_match('/^[1-9][0-9]{0,9}$/D', $id) || !class_exists('MemberOrder')) return new WP_Error('invalid_order', 'Inserisci l’ID numerico dell’ordine.');
             $order = new MemberOrder((int) $id);
             if (empty($order->id)) return new WP_Error('order_missing', 'Ordine non trovato.');
             $policy = PMPro_FIC_Renewals::policy($order);
             if (is_wp_error($policy)) return $policy;
+            if ($action === 'vies_renewal_check') return PMPro_FIC_EU_Renewals::check((string) $order->subscription_transaction_id);
             if ($action === 'renewal_pause') {
                 if (!$policy) {
                     $job = $this->job((int) $id);
@@ -373,7 +375,7 @@ final class PMPro_FIC_Automation {
             }
             if ($action === 'renewal_status') return ['message' => $policy
                 ? 'Abbonamento ' . $policy['subscription_id'] . ' · copia fiscale ordine #' . $policy['source_order_id'] . ' · incassi dal ' . gmdate('Y-m-d H:i:s', $policy['effective_from']) . ' UTC · '
-                    . (get_option(PMPro_FIC_Renewals::key($policy['subscription_id']) . '_paused', false) ? 'Sospeso' : 'Autorizzato (richiede automazione attiva e configurazione invariata).')
+                    . (get_option(PMPro_FIC_Renewals::key($policy['subscription_id']) . '_paused', false) ? 'Sospeso' : 'Autorizzato (richiede automazione attiva e configurazione invariata).') . PMPro_FIC_EU_Renewals::status($policy)
                 : 'Nessuna autorizzazione ai rinnovi per questo abbonamento.'];
             $config = $this->enabled();
             if (is_wp_error($config)) return $config;
@@ -471,7 +473,7 @@ final class PMPro_FIC_Automation {
 
     public function render($result, string $action, string $section = 'all'): void {
         echo '<div id="fic-auto-result" tabindex="-1" style="scroll-margin-top:48px">';
-        if (in_array($section, ['all', 'impostazioni'], true)) echo '<p>Crea un documento /TEST per i nuovi acquisti e per i rinnovi degli abbonamenti autorizzati nella pagina Rinnovi. Verifica gli incassi PayPal prima dell’invio. L’elaborazione usa WP-Cron e dipende dalla frequenza dello scheduler.</p>';
+        if (in_array($section, ['all', 'impostazioni'], true)) echo '<p>Crea un documento di collaudo per i nuovi acquisti e per i rinnovi degli abbonamenti autorizzati nella pagina Rinnovi. Verifica gli incassi PayPal prima dell’invio. L’elaborazione usa WP-Cron e dipende dalla frequenza dello scheduler.</p>';
         $config = $this->config();
         $enabled = $this->enabled();
         if (in_array($section, ['all', 'impostazioni', 'rinnovi'], true)) echo '<p><strong>Stato automazione:</strong> ' . esc_html(is_wp_error($enabled) ? $enabled->get_error_message() : 'Attiva — ' . $config['company_name'] . ' — conto #' . $config['account_id']) . '</p>';
@@ -499,12 +501,12 @@ final class PMPro_FIC_Automation {
         }
         if (in_array($section, ['all', 'rinnovi'], true)) {
             echo '<p>I nuovi abbonamenti dei piani abilitati vengono autorizzati dalla coda dopo il primo documento verificato. Il modulo seguente resta disponibile per le eccezioni.</p>';
-            echo '<h3>Autorizza la fatturazione di un abbonamento Sandbox</h3><p>Prima completa il primo acquisto su un piano dedicato al collaudo e verifica i dati fiscali nel suo documento /TEST in Fatture in Cloud: saranno copiati in ogni rinnovo, senza leggere il profilo corrente. L’autorizzazione vale solo per gli incassi successivi e non importa lo storico. In caso di variazioni fiscali sospendi l’autorizzazione; questa versione non modifica la copia confermata.</p>';
+            echo '<h3>Autorizza la fatturazione di un abbonamento Sandbox</h3><p>Prima completa il primo acquisto su un piano dedicato al collaudo e verifica i dati fiscali nel suo documento iniziale in Fatture in Cloud: saranno copiati in ogni rinnovo, senza leggere il profilo corrente. L’autorizzazione vale solo per gli incassi successivi e non importa lo storico. In caso di variazioni fiscali sospendi l’autorizzazione; questa versione non modifica la copia confermata.</p>';
             $this->form('renewal_enable');
             echo '<p><label>ID ordine iniziale <input type="number" min="1" name="order_id" required></label></p><p><label><input type="checkbox" name="confirm_renewal" value="1" required> Confermo che questo è un abbonamento di prova e che i suoi dati fiscali sono validi anche per i rinnovi.</label></p>';
             submit_button('Autorizza la fatturazione dei rinnovi', 'secondary'); echo '</form>';
-            echo '<details class="fic-disclosure fic-renewal-tools"' . (in_array($action, ['renewal_status', 'renewal_pause', 'renewal_enqueue'], true) ? ' open' : '') . '><summary>Controlli e interventi su un ordine</summary><div class="fic-tool-grid">';
-            foreach (['renewal_status' => 'Controlla autorizzazione', 'renewal_pause' => 'Sospendi fatturazione rinnovi', 'renewal_enqueue' => 'Acquisisci un rinnovo già pagato'] as $operation => $label) {
+            echo '<details class="fic-disclosure fic-renewal-tools"' . (in_array($action, ['renewal_status', 'renewal_pause', 'renewal_enqueue', 'vies_renewal_check'], true) ? ' open' : '') . '><summary>Controlli e interventi su un ordine</summary><div class="fic-tool-grid">';
+            foreach (['renewal_status' => 'Controlla autorizzazione', 'vies_renewal_check'=>'Ricontrolla VIES UE', 'renewal_pause' => 'Sospendi fatturazione rinnovi', 'renewal_enqueue' => 'Acquisisci un rinnovo già pagato'] as $operation => $label) {
                 $this->form($operation); echo '<h4>' . esc_html($label) . '</h4><p><label>ID ordine ' . ($operation === 'renewal_enqueue' ? 'di rinnovo' : 'dell’abbonamento') . ' <input type="number" min="1" name="order_id" required></label></p>';
                 submit_button($label, 'secondary'); echo '</form>';
             }

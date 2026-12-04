@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/paypal-recovery.php */
 if (!defined('PMPRO_FIC_ORDERS_BOOTSTRAP')) define('PMPRO_FIC_ORDERS_BOOTSTRAP', true);
 require_once __DIR__ . '/manual-orders.php';

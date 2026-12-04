@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+const root = new URL('../../', import.meta.url);
+const react = await import(new URL('../scrivania-app/src/utils/i18n.js', root));
+assert.equal(react.iptT('Ciao {name}', {name:'Mario'}), 'Ciao Mario');
+globalThis.iptI18n = {'scrivania-collaborativa-api': {'Ciao {name}': '{name}, hello!'}};
+assert.equal(react.iptT('Ciao {name}', {name:'<Mario>'}), '<Mario>, hello!');
+assert.equal(react.iptT('Unknown {name}'), 'Unknown {name}');
+const source = fs.readFileSync(new URL('themes/hello-theme-child-master/dashboard-invites.js', root), 'utf8');
+const context = {window: {iptI18n: {'hello-elementor-child': {'Ciao {name}': 'Hello {name}'}}}, jQuery() {}};
+vm.createContext(context);
+vm.runInContext(source, context);
+assert.equal(context.iptT('Ciao {name}', {name:'Anna'}), 'Hello Anna');
+assert.equal(context.iptEscape(context.iptT('Ciao {name}', {name:'<script>"&'})), 'Hello &lt;script&gt;&quot;&amp;');
+console.log('PASS: React and dashboard dictionaries, fallback, interpolation and HTML escaping.');

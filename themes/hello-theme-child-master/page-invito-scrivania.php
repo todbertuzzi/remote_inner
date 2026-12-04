@@ -100,20 +100,20 @@ function scrivania_invite_format_schedule_label($scheduled_at) {
         ? wp_date('d/m/Y', $scheduled_at->getTimestamp(), scrivania_invite_get_wp_timezone())
         : date_i18n('d/m/Y', $scheduled_at->getTimestamp());
 
-    return $date_label . ' alle ' . $scheduled_at->format('H:i');
+    return sprintf(__('%1$s alle %2$s', 'hello-elementor-child'), $date_label, $scheduled_at->format('H:i'));
 }
 
 function scrivania_invite_render_not_active_yet($scheduled_at) {
     $when_label = scrivania_invite_format_schedule_label($scheduled_at);
     get_header();
     echo '<div class="site-main"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-    echo '<h2>Invito non ancora attivo</h2>';
+    echo ('<h2>' . esc_html__('Invito non ancora attivo', 'hello-elementor-child') . '</h2>');
     if ($when_label !== '') {
-        echo '<p>Questa scrivania sara disponibile dal <strong>' . esc_html($when_label) . '</strong>.</p>';
+        echo ('<p>' . esc_html__('Questa scrivania sara disponibile dal', 'hello-elementor-child') . ' <strong>') . esc_html($when_label) . '</strong>.</p>';
     } else {
-        echo '<p>Questa scrivania non e ancora disponibile.</p>';
+        echo ('<p>' . esc_html__('Questa scrivania non e ancora disponibile.', 'hello-elementor-child') . '</p>');
     }
-    echo '<p>Torna su questa pagina all\'orario previsto per accedere.</p>';
+    echo ('<p>' . esc_html__('Torna su questa pagina all\'orario previsto per accedere.', 'hello-elementor-child') . '</p>');
     echo '</div></div>';
     get_footer();
     exit;
@@ -121,7 +121,7 @@ function scrivania_invite_render_not_active_yet($scheduled_at) {
 
 $token = isset($_GET['token']) && is_string($_GET['token']) ? sanitize_text_field(wp_unslash($_GET['token'])) : '';
 if (!function_exists('gim_get_invite_registration_context')) {
-    wp_die('Registrazione invitati non disponibile. Aggiorna il plugin Inviti Manager.', 'Servizio non disponibile', array('response' => 503));
+    wp_die(__('Registrazione invitati non disponibile. Aggiorna il plugin Inviti Manager.', 'hello-elementor-child'), __('Servizio non disponibile', 'hello-elementor-child'), array('response' => 503));
 }
 $registration_context = gim_get_invite_registration_context('scrivania', $token);
 if (is_wp_error($registration_context)) gim_render_invite_error($registration_context);
@@ -143,8 +143,8 @@ if (!empty($invito->consumed_at) || (!empty($invito->status) && $invito->status 
     if (!is_user_logged_in()) {
         get_header();
         echo '<div class="site-main"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-        echo '<h2>Invito già utilizzato</h2>';
-        echo '<p>Questo link invito è stato già utilizzato. Accedi con l’account invitato per entrare nella scrivania.</p>';
+        echo ('<h2>' . esc_html__('Invito già utilizzato', 'hello-elementor-child') . '</h2>');
+        echo ('<p>' . esc_html__('Questo link invito è stato già utilizzato. Accedi con l’account invitato per entrare nella scrivania.', 'hello-elementor-child') . '</p>');
         wp_login_form([ 'redirect' => esc_url(add_query_arg(null, null)) ]);
         echo '</div></div>';
         get_footer();
@@ -158,9 +158,9 @@ if (!empty($invito->consumed_at) || (!empty($invito->status) && $invito->status 
         status_header(403);
         get_header();
         echo '<div class="site-main"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-        echo '<h2>Account errato</h2>';
-        echo '<p>Sei loggato con un account diverso da quello invitato. Per continuare devi uscire e accedere con l’email invitata.</p>';
-        echo '<p><a class="button button-primary" href="' . esc_url($logout_url) . '">Esci e continua</a></p>';
+        echo ('<h2>' . esc_html__('Account errato', 'hello-elementor-child') . '</h2>');
+        echo ('<p>' . esc_html__('Sei loggato con un account diverso da quello invitato. Per continuare devi uscire e accedere con l’email invitata.', 'hello-elementor-child') . '</p>');
+        echo '<p><a class="button button-primary" href="' . esc_url($logout_url) . ('">' . esc_html__('Esci e continua', 'hello-elementor-child') . '</a></p>');
         echo '</div></div>';
         get_footer();
         exit;
@@ -179,7 +179,7 @@ if (!empty($invito->consumed_at) || (!empty($invito->status) && $invito->status 
     }
 
     get_header();
-    echo '<div class="site-main"><div class="container"><h2>Sessione non trovata</h2></div></div>';
+    echo ('<div class="site-main"><div class="container"><h2>' . esc_html__('Sessione non trovata', 'hello-elementor-child') . '</h2></div></div>');
     get_footer();
     exit;
 }
@@ -207,13 +207,13 @@ if (empty($invito->verified_at)) {
 
     get_header();
     echo '<div class="site-main"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-    echo '<h2>Conferma la tua email</h2>';
-    echo '<p>Per continuare devi confermare di avere accesso alla casella email invitata.</p>';
-    echo '<p><strong>Email invitata:</strong> ' . esc_html($invito->invitato_email) . '</p>';
+    echo ('<h2>' . esc_html__('Conferma la tua email', 'hello-elementor-child') . '</h2>');
+    echo ('<p>' . esc_html__('Per continuare devi confermare di avere accesso alla casella email invitata.', 'hello-elementor-child') . '</p>');
+    echo ('<p><strong>' . esc_html__('Email invitata:', 'hello-elementor-child') . '</strong> ') . esc_html($invito->invitato_email) . '</p>';
     echo '<form method="post" style="margin-top:1.5rem;">';
     wp_nonce_field('scrivania_verify_invite_' . intval($invito->id));
     echo '<input type="hidden" name="scrivania_verify_invite" value="1" />';
-    echo '<button type="submit" class="button button-primary">Confermo</button>';
+    echo ('<button type="submit" class="button button-primary">' . esc_html__('Confermo', 'hello-elementor-child') . '</button>');
     echo '</form>';
     echo '</div></div>';
     get_footer();
@@ -230,9 +230,9 @@ if (!gim_scrivania_invite_matches_user($invito, $current_user)) {
     status_header(403);
     get_header();
     echo '<div class="site-main"><div class="container" style="max-width:700px; margin:0 auto; padding:2rem;">';
-    echo '<h2>Account errato</h2>';
-    echo '<p>Sei loggato con un account diverso da quello invitato. Per continuare devi uscire e accedere con l’email invitata.</p>';
-    echo '<p><a class="button button-primary" href="' . esc_url($logout_url) . '">Esci e continua</a></p>';
+    echo ('<h2>' . esc_html__('Account errato', 'hello-elementor-child') . '</h2>');
+    echo ('<p>' . esc_html__('Sei loggato con un account diverso da quello invitato. Per continuare devi uscire e accedere con l’email invitata.', 'hello-elementor-child') . '</p>');
+    echo '<p><a class="button button-primary" href="' . esc_url($logout_url) . ('">' . esc_html__('Esci e continua', 'hello-elementor-child') . '</a></p>');
     echo '</div></div>';
     get_footer();
     exit;
@@ -294,7 +294,7 @@ $table_sessions = $wpdb->prefix . 'scrivania_sessioni';
 $session = $wpdb->get_row($wpdb->prepare("SELECT token FROM $table_sessions WHERE id = %d", intval($invito->sessione_id)));
 if (!$session || empty($session->token)) {
     get_header();
-    echo '<div class="site-main"><div class="container"><h2>Sessione non trovata</h2></div></div>';
+    echo ('<div class="site-main"><div class="container"><h2>' . esc_html__('Sessione non trovata', 'hello-elementor-child') . '</h2></div></div>');
     get_footer();
     exit;
 }

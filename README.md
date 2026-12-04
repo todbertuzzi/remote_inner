@@ -1,7 +1,16 @@
+Aggiornamento fatturazione locale **0.10.0** (26 novembre 2026): VIES/B2B UE in PayPal Sandbox, causale art. 7-ter e natura N2.1, sezionali configurabili `/P` e `/R`, ricontrolli VIES dei rinnovi. [Installazione e collaudo](plugins/fatture-in-cloud-sync/COLLAUDO-0.10.0.md). Le nuove opzioni richiedono configurazione; non sono state attivate sul sito. Il monitor VIES non sospende gli addebiti PayPal. Le note 0.9.0 sottostanti descrivono il precedente incremento.
+
 
 Descrizione piattaforma Wordpress
 
-Integrazione Fatture in Cloud: la versione locale 0.6.1 del plugin `fatture-in-cloud-sync`
+Integrazione Fatture in Cloud: versione locale **0.9.0**, primo incremento fiscale
+per nuovi checkout italiani PayPal Sandbox: netto + IVA 22%, riepilogo iniziale e
+ricorrente, regola fiscale salvata nell’ordine e controllo degli importi in fattura.
+Attivazione separata, inizialmente disabilitata; abbonamenti esistenti invariati.
+VIES/B2B UE, `/P` e `/R`, Live, SdI e copie di cortesia restano da implementare.
+Installazione e prove: [COLLAUDO-0.9.0](plugins/fatture-in-cloud-sync/COLLAUDO-0.9.0.md).
+
+Note storiche dell’integrazione: la versione 0.6.1 del plugin `fatture-in-cloud-sync`
 consente il collaudo del collegamento, una simulazione locale e la creazione manuale
 di documenti da ordini PMPro PayPal Sandbox pagati, senza invio allo SDI o email.
 Il checkout dei piani a pagamento raccoglie dati fiscali per privati e aziende /
@@ -121,6 +130,8 @@ Un contenuto senza uno di questi livelli, oppure con più livelli di accesso con
 
 Per i giochi, il livello PMPro stabilisce quali giochi l'abbonato può vedere e per quali può creare un invito. Il destinatario non deve avere un abbonamento, ma può aprire soltanto la sessione associata alla propria email/utenza e al relativo UUID, se non revocata o scaduta.
 
+Le schede dei singoli giochi supportano un’area editoriale Elementor sopra il player Unity. Il tema abilita l’editor per `gioco`; in assenza di contenuti resta la descrizione ACF. Durante la modifica viene mostrato un segnaposto, senza avviare sessioni. Accessi e inviti restano nel template, che non può essere sostituito da Canvas/Full Width; corpo editoriale ed estratto non vengono pubblicati nel catalogo REST ai lettori. Implementazione locale del 26 novembre 2026, da caricare e collaudare: [guida alle pagine gioco](docs/modifica-pagine-giochi-elementor.md).
+
 Gli amministratori con permesso `manage_options` possono aprire direttamente il permalink di un gioco (`/giochi/nome-gioco/`) senza invito. Il template prepara una sessione `admin_preview` privata dell’amministratore, riutilizzata per un’ora, senza creare inviti o inviare email. Unity riceve un UUID reale, compatibile con l’endpoint `game/v1/user-profile`. La pagina indica la modalità anteprima e non viene memorizzata in cache. Il permesso amministrativo viene ricontrollato anche nelle API; gli inviti ordinari mantengono i controlli sul destinatario, sulla scadenza e sulla revoca.
 
 La dashboard affianca `Anteprima` a `Invita`, con lo stesso stile. Anche gli abbonati possono aprire direttamente la pagina di un gioco pubblicato incluso nel loro piano: viene creata una sessione privata `member_preview`, riutilizzata per un’ora. La proprietà della sessione e l’accesso al gioco vengono ricontrollati nella pagina e nell’API Unity, anche dopo un cambio piano o una modifica alle categorie/pubblicazione del gioco. Le anteprime non inviano email e sono escluse dagli inviti ricevuti. Le pagine gioco, comprese le risposte di accesso negato, disabilitano la cache.
@@ -203,3 +214,17 @@ Per aggiungere un mazzo non serve modificare il markup della dashboard o il codi
 Il test dei permessi si esegue dalla radice di questo repository con `php plugins/scrivania-collaborativa-api/tests/editor-permissions.php`. Richiama gli handler reali dell'API usando sostituti locali di WordPress e del database: verifica aggiunta e salvataggio per gli editor, blocco per viewer e revocati, rimozione consentita a creatore ed editor, mazzo immutabile e conflitti di versione. La verifica finale con due account WordPress e Pusher va eseguita nell'ambiente integrato.
 
 Verifica della visibilità e dell’accesso diretto alla Scrivania: `php plugins/scrivania-collaborativa-api/tests/membership-templates.php`. Il test `editor-permissions.php` verifica anche la nuova matrice dei piani e il blocco dei creatori non più abilitati sulle API e sulla gestione inviti.
+
+Traduzioni dell’interfaccia utente (Loco Translate)
+
+I testi frontend dei plugin Inviti Manager, Access Control, API Giochi, Scrivania Collaborativa e Fatture in Cloud Sync e del tema child sono predisposti per gettext. I cataloghi POT sono nelle rispettive cartelle `languages`. Restano esclusi le email e le schermate amministrative; contenuti editoriali, nomi dei piani, nomi e immagini dei mazzi/carte e dati inseriti dagli utenti richiedono una gestione distinta. Non è stato aggiunto un selettore di lingua: viene usata la lingua corrente di WordPress. In assenza di traduzione resta il testo sorgente italiano.
+
+In Loco Translate aprire Plugin → componente oppure Temi → Hello Elementor Child (dominio `hello-elementor-child`), creare la lingua desiderata dal modello POT e salvare nella posizione Personalizzata/Custom di Loco, esterna al plugin o tema. Conservare identici i segnaposto `%s`, `%1$s`, `%d`, `{name}`, `{count}` e gli altri parametri presenti nelle stringhe. Salvare genera i file PO/MO. Per aggiornare una traduzione esistente usare Sincronizza dal modello aggiornato. I cataloghi forniti predispongono i testi: non contengono già le traduzioni nelle altre lingue.
+
+I dizionari per dashboard JavaScript e React sono generati da WordPress nella lingua corrente e inclusi prima dell’app. Loco traduce le corrispondenti stringhe PHP in `languages/frontend-js.php`, perciò non richiedono un’esportazione JSON manuale. Rigenerazione sviluppatore, dalla radice: `python3 scripts/build-frontend-js-catalogs.py` (richiede il progetto fratello `scrivania-app`), quindi `php scripts/build-frontend-catalogs.php`. Dopo modifiche React compilare anche il bundle; quello aggiornato è già copiato localmente in `plugins/scrivania-collaborativa-api/js/app/scrivania-app.js` (artefatto ignorato da Git).
+
+Pubblicazione: aggiornare insieme i file modificati del tema child e dei cinque plugin, comprese le nuove cartelle `languages` e il bundle React. Non occorre riattivare automazioni o cambiare impostazioni di pagamento. Gli script di generazione e i test sono strumenti locali e non devono essere caricati sul sito. Svuotare la cache delle pagine e degli asset dopo il caricamento.
+
+Collaudo integrato da eseguire in staging: creare una traduzione di prova, ad esempio “Dati di fatturazione” e un pulsante della Scrivania; impostare quella lingua nel contesto frontend, verificare checkout, dashboard, invito e tool con creatore/invitato. Controllare il fallback italiano e il comportamento con testi lunghi. Le risposte AJAX/REST seguono la lingua del contesto WordPress della richiesta: con un futuro plugin multilingua verificare anche che tale contesto venga propagato alle richieste, oltre alla separazione delle cache per lingua. I test locali non sostituiscono questo collaudo con WordPress/Loco reali.
+
+Test specifici: `php tests/i18n/frontend.php`, `node tests/i18n/frontend.mjs` e `php plugins/fatture-in-cloud-sync/tests/billing-checkout.php`. Controllano dizionari, fallback, segnaposto, escaping e conservazione dei valori tecnici del checkout. Le suite esistenti di inviti, permessi, rinnovi e fatturazione restano eseguibili con le fixture gettext in `tests/i18n/wp-stubs.php`.

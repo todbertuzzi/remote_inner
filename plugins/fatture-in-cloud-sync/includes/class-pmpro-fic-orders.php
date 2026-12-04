@@ -18,6 +18,7 @@ final class PMPro_FIC_Test_Orders {
 
     private function scope(array $context): string {
         $parts = [$context['vat'], $context['description']];
+        if (isset($context['eu_vat'])) $parts[] = $context['eu_vat'];
         if (!empty($context['plan_descriptions'])) $parts[] = $context['plan_descriptions'];
         return hash('sha256', $context['company_id'] . ':' . $context['token'] . ':' . wp_json_encode($parts));
     }
@@ -346,20 +347,39 @@ final class PMPro_FIC_Test_Orders {
             $allowed = PMPro_FIC_Initial_Pair::guard($order, $context, $payment);
             if (is_wp_error($allowed)) return $allowed;
         }
+        $eu = ($snapshot['tax']['rule'] ?? '') === PMPro_FIC_VIES::RULE;
         $customer = [];
         foreach (['name', 'street', 'zip', 'city', 'province', 'tax_code', 'vat_number', 'recipient_code', 'pec'] as $field) $customer[$field] = sanitize_text_field($this->text($input, $field));
         $customer['email'] = sanitize_email($this->text($input, 'email'));
-        if (!$customer['name'] || !$customer['street'] || !$customer['city'] || !preg_match('/^[0-9]{5}$/D', $customer['zip'])
-            || !preg_match('/^[a-zA-Z]{2}$/D', $customer['province']) || !is_email($customer['email'])) {
+        if (!$customer['name'] || !$customer['street'] || !$customer['city'] || (!$eu && !preg_match('/^[0-9]{5}$/D', $customer['zip']))
+            || (!$eu && !preg_match('/^[a-zA-Z]{2}$/D', $customer['province'])) || !is_email($customer['email'])) {
             return new WP_Error('customer_required', 'Completa nome, email, indirizzo, CAP italiano di 5 cifre, città e provincia di 2 lettere, poi rigenera l’anteprima.');
         }
-        if (($customer['vat_number'] !== '' && !preg_match('/^[0-9]{11}$/D', $customer['vat_number']))
+        if ((!$eu && $customer['vat_number'] !== '' && !preg_match('/^[0-9]{11}$/D', $customer['vat_number']))
             || ($customer['tax_code'] !== '' && !preg_match('/^(?:[A-Z0-9]{16}|[0-9]{11})$/iD', $customer['tax_code']))) {
             return new WP_Error('tax_data', 'Controlla il formato di partita IVA e codice fiscale. Per questo test non elettronico sono facoltativi.');
         }
         if (($customer['recipient_code'] !== '' && !preg_match('/^[A-Z0-9]{7}$/iD', $customer['recipient_code']))
             || ($customer['pec'] !== '' && !is_email($customer['pec']))) return new WP_Error('billing_delivery', 'Controlla codice destinatario e PEC.');
         $gross = round((float) $order->total, 2);
+        $fiscal_amounts = PMPro_FIC_Checkout_Tax::order_amounts($order, is_array($snapshot) ? $snapshot : []);
+        if (is_wp_error($fiscal_amounts)) return $fiscal_amounts;
+        if (!$eu && $fiscal_amounts !== null && (float) $context['vat']['value'] !== 22.0) {
+            return new WP_Error('tax_vat_mismatch', 'La copia fiscale richiede IVA al 22%. Seleziona la stessa aliquota in Fatture in Cloud. Nessun documento creato.');
+        }
+        $vat = $eu ? ($context['eu_vat'] ?? null) : $context['vat'];
+        if ($eu) {
+            if (!is_array($vat) || (float) $vat['value'] !== 0.0 || ($vat['ei_type'] ?? '') !== 'N2.1') return new WP_Error('eu_vat_required', 'Seleziona e verifica l’aliquota FIC B2B UE con natura N2.1.');
+            $remote_vat = $this->request('GET', '/c/' . $context['company_id'] . '/settings/vat_types/' . $vat['id'], $context);
+            if (is_wp_error($remote_vat)) return $remote_vat;
+            $remote_vat = $remote_vat['data'] ?? null;
+            if (!is_array($remote_vat) || ($remote_vat['id'] ?? null) !== $vat['id'] || !isset($remote_vat['value']) || (float) $remote_vat['value'] !== 0.0
+                || PMPro_FIC_VIES::nature($remote_vat['ei_type'] ?? '') !== 'N2.1' || !empty($remote_vat['is_disabled'])) return new WP_Error('eu_vat_changed', 'L’aliquota FIC B2B UE è cambiata: verificare natura N2.1 e valore zero.');
+        }
+        $journal = $this->journal((int) $order->id);
+        // A rejected attempt also retains its original section, including legacy /TEST attempts.
+        $numeration = $journal['payload']['data']['numeration'] ?? ($snapshot['numeration'] ?? '/TEST');
+        if (!in_array($numeration, ['/P','/R','/TEST'], true)) return new WP_Error('numeration', 'Sezionale non valido.');
         $marker = 'innerplay-test-' . wp_generate_uuid4();
         $date = current_time('Y-m-d');
         $paid_date = $this->paid_date($order);
@@ -367,24 +387,29 @@ final class PMPro_FIC_Test_Orders {
         if ($payment) $paid_date = wp_date('Y-m-d', PMPro_FIC_Payments::timestamp($payment['paid_at']));
         $description = $context['plan_descriptions'][(int) $order->membership_id] ?? ($context['description'] . ' — livello #' . (int) $order->membership_id);
         $payload = ['data' => [
-            'type' => 'invoice', 'e_invoice' => false, 'date' => $date, 'numeration' => '/TEST',
+            'type' => 'invoice', 'e_invoice' => false, 'date' => $date, 'numeration' => $numeration,
             'currency' => ['id' => 'EUR'], 'use_gross_prices' => true,
             'rivalsa' => 0, 'cassa' => 0, 'cassa2' => 0, 'withholding_tax' => 0, 'other_withholding_tax' => 0,
             'stamp_duty' => 0, 'amount_due_discount' => 0, 'use_split_payment' => false,
-            'entity' => array_filter(['name' => $customer['name'], 'email' => $customer['email'], 'country' => 'Italia',
+            'entity' => array_filter(['name' => $customer['name'], 'email' => $customer['email'], 'country' => $eu ? PMPro_FIC_VIES::countries()[$snapshot['data']['country']] : 'Italia',
+                'country_iso' => $eu ? $snapshot['data']['country'] : 'IT',
                 'address_street' => $customer['street'], 'address_postal_code' => $customer['zip'], 'address_city' => $customer['city'],
                 'address_province' => strtoupper($customer['province']), 'tax_code' => strtoupper($customer['tax_code']), 'vat_number' => $customer['vat_number'],
                 'ei_code' => strtoupper($customer['recipient_code']) ?: '0000000', 'certified_email' => $customer['pec']], function ($v) { return $v !== ''; }),
             'subject' => $description, 'visible_subject' => 'TEST — ordine PMPro #' . $order->id,
-            'notes' => 'Documento di collaudo PayPal Sandbox. Ordine PMPro #' . $order->id . '. Riferimento: ' . $marker,
+            'notes' => ($eu ? PMPro_FIC_VIES::CLAUSE . '. ' : '') . 'Documento di collaudo PayPal Sandbox. Ordine PMPro #' . $order->id . '. Riferimento: ' . $marker,
             'items_list' => [['name' => $description, 'qty' => 1,
-                'gross_price' => $gross, 'discount' => 0, 'apply_withholding_taxes' => false, 'vat' => ['id' => $context['vat']['id']]]],
+                'gross_price' => $gross, 'discount' => 0, 'apply_withholding_taxes' => false, 'vat' => ['id' => $vat['id']]]],
             'payments_list' => [['amount' => $gross, 'due_date' => $paid_date, 'paid_date' => $paid_date, 'status' => 'paid', 'payment_account' => ['id' => $account_id]]],
         ]];
         $totals = $this->checked_totals($payload, $context, $gross);
         if (is_wp_error($totals)) return $totals;
+        if ($fiscal_amounts !== null && ((int) round($totals['amount_net'] * 100) !== $fiscal_amounts['net_cents']
+            || (int) round($totals['amount_vat'] * 100) !== $fiscal_amounts['vat_cents'])) {
+            return new WP_Error('tax_totals_mismatch', 'Imponibile e IVA FIC non corrispondono alla copia fiscale dell’ordine. Nessun documento creato.');
+        }
         if (!$persist) {
-            $expected_net = (int) round(round($gross * 100) / (1 + $context['vat']['value'] / 100));
+            $expected_net = (int) round(round($gross * 100) / (1 + $vat['value'] / 100));
             if ((int) round($totals['amount_net'] * 100) !== $expected_net
                 || (int) round($totals['amount_vat'] * 100) !== (int) round($gross * 100) - $expected_net) {
                 return new WP_Error('auto_vat_mismatch', 'Imponibile o IVA remoti non corrispondono all’aliquota autorizzata. Verifica azienda e aliquota prima di riprovare.');
@@ -397,7 +422,7 @@ final class PMPro_FIC_Test_Orders {
         $preview = ['stage' => 'preview', 'preview_id' => $preview_id, 'admin_id' => get_current_user_id(), 'order_id' => (int) $order->id,
             'order_code' => (string) $order->code, 'order_fingerprint' => $this->order_fingerprint($order), 'scope' => $this->scope($context),
             'company_id' => $context['company_id'], 'company_name' => $context['company_name'], 'gross' => $totals['amount_gross'], 'net' => $totals['amount_net'],
-            'vat' => $totals['amount_vat'], 'totals_verified' => true, 'preview_version' => 5, 'payment_verified' => $payment, 'marker' => $marker, 'payload' => $payload];
+            'vat' => $totals['amount_vat'], 'totals_verified' => true, 'preview_version' => 6, 'payment_verified' => $payment, 'marker' => $marker, 'payload' => $payload];
         if ($persist) set_transient('pmpro_fic_preview_' . $preview_id, $preview, 15 * MINUTE_IN_SECONDS);
         return $preview;
     }
@@ -407,7 +432,7 @@ final class PMPro_FIC_Test_Orders {
         if (!preg_match('/^[a-f0-9-]{36}$/D', $id)) return new WP_Error('preview_missing', 'Rigenera l’anteprima prima della creazione.');
         $preview = get_transient('pmpro_fic_preview_' . $id);
         if (!is_array($preview) || $preview['admin_id'] !== get_current_user_id() || $preview['scope'] !== $this->scope($context)
-            || empty($preview['totals_verified']) || ($preview['preview_version'] ?? 0) !== 5) {
+            || empty($preview['totals_verified']) || ($preview['preview_version'] ?? 0) !== 6) {
             return new WP_Error('preview_expired', 'Anteprima scaduta o configurazione modificata. Ricarica l’ordine e rigenera l’anteprima.');
         }
         return $this->create_preview($preview, $context);
@@ -443,6 +468,9 @@ final class PMPro_FIC_Test_Orders {
         if (is_wp_error($payment) || is_wp_error($policy) || $payment !== ($preview['payment_verified'] ?? null)) {
             delete_option($lock_key);
             return is_wp_error($payment) ? $payment : (is_wp_error($policy) ? $policy : new WP_Error('payment_changed', 'L’incasso è cambiato dopo l’anteprima. Ripeti la verifica.'));
+        }
+        if (isset($journal['payload']['data']['numeration']) && $journal['payload']['data']['numeration'] !== $preview['payload']['data']['numeration']) {
+            delete_option($lock_key); return new WP_Error('numeration_changed', 'Il sezionale del tentativo precedente deve essere conservato. Rigenera l’anteprima.');
         }
         $reservation = PMPro_FIC_Payments::reserve($fresh, $context['company_id']);
         if (is_wp_error($reservation)) { delete_option($lock_key); return $reservation; }
@@ -481,9 +509,9 @@ final class PMPro_FIC_Test_Orders {
     private function record_document(array $journal, array $document, string $lock_key) {
         $journal['document_id'] = (int) $document['id'];
         $journal['number'] = (string) ($document['number'] ?? '');
-        $journal['numeration'] = (string) ($document['numeration'] ?? '/TEST');
+        $journal['numeration'] = (string) ($document['numeration'] ?? '');
         $journal['status'] = isset($document['amount_gross']) && is_numeric($document['amount_gross'])
-            && abs(round((float) $document['amount_gross'], 2) - $journal['gross']) < 0.005 ? 'created' : 'created_mismatch';
+            && abs(round((float) $document['amount_gross'], 2) - $journal['gross']) < 0.005 && $journal['numeration'] === ($journal['payload']['data']['numeration'] ?? '/TEST') ? 'created' : 'created_mismatch';
         if (!$this->save_journal($journal['order_id'], $journal)) return new WP_Error('storage_uncertain', 'Documento remoto creato, ma salvataggio locale incompleto. Usa la verifica dell’esito remoto prima di procedere.');
         $metadata = $this->sync_metadata($journal);
         delete_option($lock_key);
@@ -589,7 +617,7 @@ final class PMPro_FIC_Test_Orders {
             echo '<input type="hidden" name="review_id" value="' . esc_attr($result['review_id']) . '">';
             submit_button('Conferma collegamento fiscale', 'primary'); echo '</form>';
         } elseif ($result['stage'] === 'pair_linked') {
-            echo '<div class="notice notice-success inline"><p>Checkout #' . esc_html((string) $result['source_order_id']) . ' collegato all’ordine con incasso #' . esc_html((string) $result['order_id']) . '. Usa questo ordine per il documento /TEST e, dopo averlo verificato, per autorizzare i rinnovi.</p></div>';
+            echo '<div class="notice notice-success inline"><p>Checkout #' . esc_html((string) $result['source_order_id']) . ' collegato all’ordine con incasso #' . esc_html((string) $result['order_id']) . '. Usa questo ordine per il documento di collaudo e, dopo averlo verificato, per autorizzare i rinnovi.</p></div>';
             $this->form_start('load_order');
             echo '<input type="hidden" name="order_id" value="' . esc_attr((string) $result['order_id']) . '">';
             submit_button('Carica ordine e conti d’incasso', 'secondary'); echo '</form>';
@@ -634,7 +662,7 @@ final class PMPro_FIC_Test_Orders {
             echo '<p>Cliente: ' . esc_html($result['payload']['data']['entity']['name']) . ' · ' . esc_html($result['payload']['data']['entity']['email']) . '</p>';
             echo '<p><strong>Oggetto nell’elenco Fatture in Cloud:</strong> ' . esc_html($result['payload']['data']['subject']) . '</p>';
             echo '<p>Imponibile ' . esc_html(number_format($result['net'], 2, ',', '.')) . ' € · IVA ' . esc_html(number_format($result['vat'], 2, ',', '.')) . ' € · Totale ' . esc_html(number_format($result['gross'], 2, ',', '.')) . ' €</p>';
-            echo '<p>Il pulsante seguente salva realmente un documento non elettronico nel sezionale /TEST, con incasso registrato. Non viene trasmesso allo SDI o inviato via email. Anteprima valida per 15 minuti.</p>';
+            echo '<p>Il pulsante seguente salva realmente un documento non elettronico nel sezionale ' . esc_html($result['payload']['data']['numeration']) . ', con incasso registrato. Non viene trasmesso allo SDI o inviato via email. Anteprima valida per 15 minuti.</p>';
             echo '<details><summary>Controlla tutti i dati del documento</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' . esc_html(wp_json_encode($result['payload'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre></details>';
             $this->form_start('create_order');
             echo '<input type="hidden" name="preview_id" value="' . esc_attr($result['preview_id']) . '">';
@@ -643,7 +671,7 @@ final class PMPro_FIC_Test_Orders {
             $document = $result['document'];
             echo '<div class="notice notice-success inline"><p>Documento associato all’ordine #' . esc_html((string) $document['order_id']) . '. ID Fatture in Cloud: <strong>' . esc_html((string) $document['document_id']) . '</strong> · Numero ' . esc_html($document['number'] . $document['numeration']) . '.</p></div>';
             if ($document['status'] === 'created_mismatch') echo '<div class="notice notice-warning inline"><p>Il totale remoto non è confermato o non coincide. Controlla il documento in Fatture in Cloud; la creazione di duplicati resta bloccata.</p></div>';
-            echo '<p>Apri Fatture in Cloud → Fatture e Documenti → Fatture e verifica il documento /TEST. Ricaricare lo stesso ordine mostrerà questa associazione senza creare un altro documento.</p>';
+            echo '<p>Apri Fatture in Cloud → Fatture e Documenti → Fatture e verifica il documento nel sezionale indicato. Ricaricare lo stesso ordine mostrerà questa associazione senza creare un altro documento.</p>';
         }
         echo '</div>';
     }

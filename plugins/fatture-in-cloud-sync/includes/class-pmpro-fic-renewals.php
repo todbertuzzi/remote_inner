@@ -1,5 +1,6 @@
 <?php
 if (!defined('ABSPATH')) exit;
+require_once __DIR__ . '/class-pmpro-fic-eu-renewals.php';
 
 /** Abilitazione per singolo abbonamento Sandbox; dati fiscali confermati e immutabili. */
 final class PMPro_FIC_Renewals {
@@ -15,9 +16,11 @@ final class PMPro_FIC_Renewals {
         }
         if (($policy['schema_version'] ?? 0) !== 1 || ($policy['subscription_id'] ?? '') !== (string) $order->subscription_transaction_id
             || !is_string($policy['scope'] ?? null) || !is_string($policy['source_payment_id'] ?? null)
-            || !is_array($policy['snapshot']['data'] ?? null) || is_wp_error(PMPro_FIC_Billing::validate($policy['snapshot']['data']))) {
+            || !is_array($policy['snapshot']['data'] ?? null) || is_wp_error(PMPro_FIC_Billing::validate($policy['snapshot']['data'], true))) {
             return new WP_Error('renewal_policy', 'Autorizzazione rinnovi incompleta o non valida.');
         }
+        $tax = PMPro_FIC_Checkout_Tax::validate_snapshot($policy['snapshot']);
+        if (is_wp_error($tax)) return $tax;
         return $policy;
     }
 
@@ -28,7 +31,7 @@ final class PMPro_FIC_Renewals {
             || $snapshot['currency'] !== 'EUR') return new WP_Error('renewal_source', 'Serve un ordine iniziale con copia fiscale valida del checkout.');
         $document = get_pmpro_membership_order_meta((int) $order->id, PMPro_FIC_Test_Orders::META, true);
         if (!is_array($document) || ($document['status'] ?? '') !== 'created' || ($document['company_id'] ?? 0) !== $config['company_id']) {
-            return new WP_Error('renewal_source', 'Completa e verifica prima il documento /TEST dell’ordine iniziale nella stessa azienda.');
+            return new WP_Error('renewal_source', 'Completa e verifica prima il documento di collaudo dell’ordine iniziale nella stessa azienda.');
         }
         if ($order->gateway !== 'paypal' || $order->gateway_environment !== 'sandbox' || $order->status !== 'success') return new WP_Error('renewal_source', 'Serve un ordine iniziale PayPal Sandbox pagato.');
         $payment = PMPro_FIC_Payments::verify($order);
@@ -59,6 +62,8 @@ final class PMPro_FIC_Renewals {
         if (is_wp_error($existing)) return $existing;
         if ($existing !== null) return new WP_Error('renewal_exists', 'Abbonamento già autorizzato. La copia fiscale non viene sovrascritta; usa Controlla autorizzazione.');
         if (!PMPro_FIC_Atomic_Store::insert($key, $policy) || PMPro_FIC_Atomic_Store::read($key) !== $policy) return new WP_Error('payment_storage', 'Impossibile registrare l’autorizzazione ai rinnovi.');
+        $monitor = PMPro_FIC_EU_Renewals::start($policy);
+        if (is_wp_error($monitor)) return $monitor;
         return ['message' => 'Rinnovi autorizzati per ' . $policy['subscription_id'] . ', solo per incassi successivi a ' . gmdate('Y-m-d H:i:s', $policy['effective_from']) . ' UTC. Dati fiscali dell’ordine #' . $policy['source_order_id'] . ' confermati e bloccati.'];
     }
 
@@ -73,6 +78,8 @@ final class PMPro_FIC_Renewals {
             if ($policy['source_order_id'] !== (int) $order->id || $policy['source_payment_id'] !== (string) $order->payment_transaction_id
                 || $policy['scope'] !== $config['scope'] || $policy['account_id'] !== $config['account_id'] || $policy['company_id'] !== $config['company_id']
                 || $policy['snapshot'] !== $snapshot) return new WP_Error('plan_conflict', 'Esiste un’autorizzazione diversa. Nessun dato sovrascritto; controlla l’abbonamento.');
+            $monitor = PMPro_FIC_EU_Renewals::start($policy);
+            if (is_wp_error($monitor)) return $monitor;
             return ['state'=>'authorized', 'message'=>'Fatturazione dei rinnovi già autorizzata. Copia fiscale conservata.'];
         }
         // An automatic enrolment must be a new checkout, never a reconstructed pair or a renewal.
@@ -105,6 +112,8 @@ final class PMPro_FIC_Renewals {
         $copy = $policy['snapshot'];
         $copy['order_id'] = (int) $order->id;
         $copy['origin'] = 'renewal';
+        if (($copy['numeration'] ?? '') === '/P') $copy['numeration'] = '/R';
+        if (($copy['tax']['rule'] ?? '') === PMPro_FIC_VIES::RULE) $copy['renewal_vies'] = PMPro_FIC_EU_Renewals::evidence($policy);
         $copy['source_order_id'] = $policy['source_order_id'];
         $copy['subscription_id'] = $policy['subscription_id'];
         $copy['policy_hash'] = hash('sha256', wp_json_encode($policy));
@@ -135,6 +144,6 @@ final class PMPro_FIC_Renewals {
         if ((string) $order->payment_transaction_id === $policy['source_payment_id']) return new WP_Error('payment_duplicate', 'L’incasso iniziale non è un nuovo rinnovo.');
         if ($payment !== null && (PMPro_FIC_Payments::timestamp($payment['paid_at'] ?? null) < $policy['effective_from']
             || ($payment['payment_id'] ?? '') === $policy['source_payment_id'])) return new WP_Error('renewal_historical', 'Incasso precedente all’autorizzazione dei rinnovi. Nessuna importazione automatica dello storico.');
-        return true;
+        return PMPro_FIC_EU_Renewals::guard($snapshot, $payment);
     }
 }

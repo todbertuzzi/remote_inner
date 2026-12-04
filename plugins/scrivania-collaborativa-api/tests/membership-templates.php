@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/scrivania-collaborativa-api/tests/membership-templates.php */
 $root = dirname(__DIR__, 3);
 define('WP_PLUGIN_DIR', $root . '/plugins');

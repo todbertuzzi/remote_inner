@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/admin-ui.php [--preview]
  * PHP views and navigation with the existing isolated WP/API fixture; real policy SQL on SQLite.
  */

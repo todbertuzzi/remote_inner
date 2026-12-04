@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/billing-checkout.php */
 define('PMPRO_FIC_ORDERS_BOOTSTRAP', true);
 class BillingStorageFailure extends RuntimeException {}
@@ -45,6 +46,8 @@ function capture_snapshot($billing, $data, $id = 42) {
     return $order;
 }
 function render_billing($billing) { ob_start(); try { $billing->render(); return ob_get_contents(); } finally { ob_end_clean(); } }
+
+if (defined('PMPRO_FIC_BILLING_BOOTSTRAP')) return;
 
 $billing = billing_fixture();
 check(PMPro_FIC_Billing::valid_tax_code('RSSMRA80A01H501U'), 'Known personal tax-code checksum');
@@ -168,6 +171,11 @@ check(preg_match('/name="fic_billing\[first_name\]"[^>]+disabled/', $html) === 1
 checkout_post(array_merge(private_data(), ['first_name' => '<script>alert(1)</script>Mario']));
 $html = render_billing($billing);
 check(!str_contains($html, '<script>'), 'Checkout escapes posted fields');
+$GLOBALS['ipt_test_translations']['fatture-in-cloud-sync'] = ['Dati di fatturazione' => 'Billing <details>', 'Italia' => 'Italy'];
+$html = render_billing($billing);
+check(str_contains($html, 'Billing &lt;details&gt;') && str_contains($html, '>Italy</option>'), 'Checkout translates and escapes visible text');
+check(str_contains($html, 'value="IT"') && str_contains($html, 'value="private"'), 'Translations preserve country and customer type machine values');
+unset($GLOBALS['ipt_test_translations']['fatture-in-cloud-sync']);
 $pmpro_level->initial_payment = $pmpro_level->billing_amount = $pmpro_level->trial_amount = 0;
 check(render_billing($billing) === '', 'Free checkout remains unaffected');
 echo "PASS: {$checks} billing checkout checks; WordPress/PMPro and HTTP simulated.\n";

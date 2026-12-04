@@ -30,18 +30,18 @@ add_shortcode('menu_profilo_utente', function () {
         ob_start();
         ?>
         <div class="user-dropdown">
-            <span class="user-name">Ciao, <?php echo esc_html($user->display_name); ?> ⬇</span>
+            <span class="user-name"><?php echo esc_html__('Ciao,', 'hello-elementor-child'); ?> <?php echo esc_html($user->display_name); ?> ⬇</span>
             <ul class="user-menu">
-                <li><a href="<?php echo esc_url($dashboard_url); ?>">Dashboard</a></li>
+                <li><a href="<?php echo esc_url($dashboard_url); ?>"><?php echo esc_html__('Dashboard', 'hello-elementor-child'); ?></a></li>
                 <?php if ($show_inviti): ?>
-                    <li><a href="<?php echo esc_url($inviti_url); ?>">I miei inviti</a></li>
+                    <li><a href="<?php echo esc_url($inviti_url); ?>"><?php echo esc_html__('I miei inviti', 'hello-elementor-child'); ?></a></li>
                 <?php endif; ?>
-                <li><a href="<?php echo esc_url(wp_logout_url(home_url())); ?>">Esci</a></li>
+                <li><a href="<?php echo esc_url(wp_logout_url(home_url())); ?>"><?php echo esc_html__('Esci', 'hello-elementor-child'); ?></a></li>
             </ul>
         </div>
         <?php
         return ob_get_clean();
     } else {
-        return '<a class="login-link" href="' . esc_url(wp_login_url()) . '">Accedi</a>';
+        return '<a class="login-link" href="' . esc_url(wp_login_url()) . ('">' . esc_html__('Accedi', 'hello-elementor-child') . '</a>');
     }
 });

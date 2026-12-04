@@ -5,6 +5,8 @@
  * Description: Gestisce inviti ai giochi e al tool scrivania con limite per Welcome, token univoci e invio email via wp_mail() (FluentSMTP/Elastic).
  * Version: 1.2.1
  * Author: Emiliano Pallini
+ * Text Domain: innerplay-inviti-manager
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) exit;
@@ -200,7 +202,7 @@ function gim_game_user_can_access_session($session, $current_user) {
 function gim_get_admin_game_preview_session($game_id, $current_user) {
     if (!($current_user instanceof WP_User) || intval($current_user->ID) <= 0
         || !user_can($current_user, 'manage_options')) {
-        return new WP_Error('preview_forbidden', 'Anteprima riservata agli amministratori.', array('status' => 403));
+        return new WP_Error('preview_forbidden', __('Anteprima riservata agli amministratori.', 'innerplay-inviti-manager'), array('status' => 403));
     }
     return gim_get_game_preview_session($game_id, $current_user);
 }
@@ -212,16 +214,16 @@ function gim_get_admin_game_preview_session($game_id, $current_user) {
 function gim_get_game_preview_session($game_id, $current_user) {
     $game_id = intval($game_id);
     if (!($current_user instanceof WP_User) || intval($current_user->ID) <= 0) {
-        return new WP_Error('auth_required', 'Autenticazione richiesta.', array('status' => 401));
+        return new WP_Error('auth_required', __('Autenticazione richiesta.', 'innerplay-inviti-manager'), array('status' => 401));
     }
     if ($game_id <= 0 || get_post_type($game_id) !== 'gioco') {
-        return new WP_Error('invalid_game', 'Gioco non valido.', array('status' => 404));
+        return new WP_Error('invalid_game', __('Gioco non valido.', 'innerplay-inviti-manager'), array('status' => 404));
     }
     if (!function_exists('ipt_user_can_preview_game')) {
-        return new WP_Error('access_control_unavailable', 'Controllo accessi non disponibile.', array('status' => 503));
+        return new WP_Error('access_control_unavailable', __('Controllo accessi non disponibile.', 'innerplay-inviti-manager'), array('status' => 503));
     }
     if (!ipt_user_can_preview_game($current_user->ID, $game_id)) {
-        return new WP_Error('preview_forbidden', 'Il tuo piano non consente di aprire l’anteprima di questo gioco.', array('status' => 403));
+        return new WP_Error('preview_forbidden', __('Il tuo piano non consente di aprire l’anteprima di questo gioco.', 'innerplay-inviti-manager'), array('status' => 403));
     }
 
     global $wpdb;
@@ -250,7 +252,7 @@ function gim_get_game_preview_session($game_id, $current_user) {
         'expires_at' => date('Y-m-d H:i:s', current_time('timestamp') + HOUR_IN_SECONDS),
     );
     if ($wpdb->insert($table, $data, array('%d', '%d', '%s', '%s', '%d', '%s', '%s', '%s')) === false) {
-        return new WP_Error('preview_create_failed', 'Impossibile preparare l’anteprima del gioco. Riprova.', array('status' => 500));
+        return new WP_Error('preview_create_failed', __('Impossibile preparare l’anteprima del gioco. Riprova.', 'innerplay-inviti-manager'), array('status' => 500));
     }
     $data['id'] = intval($wpdb->insert_id);
     return (object) $data;
@@ -410,8 +412,8 @@ if (!function_exists('gim_get_scrivania_deck_options')) {
         }
 
         return array(
-            array('id' => 0, 'label' => 'Mazzo 0', 'description' => 'Verticale', 'preview_url' => ''),
-            array('id' => 1, 'label' => 'Mazzo 1', 'description' => 'Orizzontale 4/3', 'preview_url' => ''),
+            array('id' => 0, 'label' => __('Mazzo 0', 'innerplay-inviti-manager'), 'description' => __('Verticale', 'innerplay-inviti-manager'), 'preview_url' => ''),
+            array('id' => 1, 'label' => __('Mazzo 1', 'innerplay-inviti-manager'), 'description' => __('Orizzontale 4/3', 'innerplay-inviti-manager'), 'preview_url' => ''),
         );
     }
 }
@@ -552,10 +554,10 @@ if (!function_exists('gim_create_or_get_session')) {
 
 function gim_attiva_scrivania() {
     if (!is_user_logged_in()) {
-        wp_send_json_error('Utente non loggato.');
+        wp_send_json_error(__('Utente non loggato.', 'innerplay-inviti-manager'));
     }
     if (!check_ajax_referer('scrivania_create_session', 'nonce', false)) {
-        echo '<div class="dashboard-feedback dashboard-feedback--error">Richiesta non valida o scaduta. Ricarica la pagina e riprova.</div>';
+        echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('Richiesta non valida o scaduta. Ricarica la pagina e riprova.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
@@ -570,7 +572,7 @@ function gim_attiva_scrivania() {
     }
     if (!$can_create) {
         status_header(403);
-        echo '<div class="dashboard-feedback dashboard-feedback--error">Il tuo piano non consente di creare sessioni Scrivania.</div>';
+        echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('Il tuo piano non consente di creare sessioni Scrivania.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
@@ -595,28 +597,38 @@ function gim_attiva_scrivania() {
         }
     }
     if (!$valid_deck) {
-        echo '<div class="dashboard-feedback dashboard-feedback--error">Il mazzo selezionato non è valido.</div>';
+        echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('Il mazzo selezionato non è valido.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
     $deck_id = gim_normalize_scrivania_deck_id($raw_deck_id);
 
     if (!is_array($emails) || !$data || !$ora) {
-        echo '<div style="color:red;">Dati mancanti o non validi.</div>';
+        echo ('<div style="color:red;">' . esc_html__('Dati mancanti o non validi.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
     $scheduled_at = gim_parse_scrivania_schedule($data, $ora);
     if (!$scheduled_at) {
-        echo '<div style="color:red;">Data o orario non validi.</div>';
+        echo ('<div style="color:red;">' . esc_html__('Data o orario non validi.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
     $data = $scheduled_at->format('Y-m-d');
     $ora = $scheduled_at->format('H:i');
 
-    $emails = array_filter(array_map('sanitize_email', $emails));
+    $emails = array_values(array_unique(array_filter(array_map('sanitize_email', $emails))));
+    if (count($emails) > 8) {
+        $message = __('Puoi invitare al massimo 8 utenti alla Scrivania.', 'innerplay-inviti-manager');
+        if (($_POST['response_format'] ?? '') === 'json') {
+            wp_send_json_error(array('message' => $message), 400);
+            return;
+        }
+        status_header(400);
+        echo '<div class="dashboard-feedback dashboard-feedback--error">' . esc_html($message) . '</div>';
+        wp_die();
+    }
     if (empty($emails)) {
-        echo '<div style="color:red;">Nessun contatto valido.</div>';
+        echo ('<div style="color:red;">' . esc_html__('Nessun contatto valido.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
@@ -633,7 +645,7 @@ function gim_attiva_scrivania() {
             ));
 
             if ($sessioni >= 1) {
-                echo '<div style="color:red;">Gli utenti Welcome possono creare massimo 1 sessione. Fai upgrade del tuo piano per creare più sessioni.</div>';
+                echo ('<div style="color:red;">' . esc_html__('Gli utenti Welcome possono creare massimo 1 sessione. Fai upgrade del tuo piano per creare più sessioni.', 'innerplay-inviti-manager') . '</div>');
                 wp_die();
             }
         }
@@ -642,7 +654,7 @@ function gim_attiva_scrivania() {
     // Crea o recupera una sessione
     $session_id = gim_create_or_get_session($user_id, $deck_id);
     if (!$session_id) {
-        echo '<div style="color:red;">Errore nella creazione della sessione.</div>';
+        echo ('<div style="color:red;">' . esc_html__('Errore nella creazione della sessione.', 'innerplay-inviti-manager') . '</div>');
         wp_die();
     }
 
@@ -675,7 +687,7 @@ function gim_attiva_scrivania() {
         $sent++;
     }
 
-    echo "<div style='color:green;'>Inviti inviati: $sent</div>";
+    echo '<div style="color:green;">' . esc_html(sprintf(__('Inviti inviati: %d', 'innerplay-inviti-manager'), $sent)) . '</div>';
     wp_die();
 }
 add_action('wp_ajax_attiva_scrivania', 'gim_attiva_scrivania');
@@ -722,11 +734,11 @@ function gim_attiva_gioco()
     gim_install_game_sessions_schema();
 
     if (!is_user_logged_in()) {
-        gim_game_invite_fail('Devi essere loggato.', 401);
+        gim_game_invite_fail(__('Devi essere loggato.', 'innerplay-inviti-manager'), 401);
     }
 
     if (!check_ajax_referer('ipt_game_invite', 'nonce', false)) {
-        gim_game_invite_fail('Richiesta non valida o scaduta. Ricarica la pagina e riprova.', 403);
+        gim_game_invite_fail(__('Richiesta non valida o scaduta. Ricarica la pagina e riprova.', 'innerplay-inviti-manager'), 403);
     }
 
     $gioco_id = isset($_POST['gioco_id']) ? intval($_POST['gioco_id']) : 0;
@@ -738,26 +750,26 @@ function gim_attiva_gioco()
     }
 
     if ($gioco_id <= 0 || empty($emails)) {
-        gim_game_invite_fail('Dati mancanti: seleziona un gioco e almeno un contatto.');
+        gim_game_invite_fail(__('Dati mancanti: seleziona un gioco e almeno un contatto.', 'innerplay-inviti-manager'));
     }
 
     // Verifica post "gioco"
     $gioco = get_post($gioco_id);
     if (!$gioco || $gioco->post_type !== 'gioco' || $gioco->post_status !== 'publish') {
-        gim_game_invite_fail('Gioco non valido.', 404);
+        gim_game_invite_fail(__('Gioco non valido.', 'innerplay-inviti-manager'), 404);
     }
 
     if (!function_exists('ipt_user_can_invite_game') || !ipt_user_can_invite_game(get_current_user_id(), $gioco_id)) {
-        gim_game_invite_fail('Il tuo piano non consente di invitare utenti a questo gioco.', 403);
+        gim_game_invite_fail(__('Il tuo piano non consente di invitare utenti a questo gioco.', 'innerplay-inviti-manager'), 403);
     }
 
     // Sanifica e limita a 1: ogni sessione gioco ora ha un solo invitato.
     $emails = array_values(array_unique(array_filter(array_map('sanitize_email', $emails))));
     if (empty($emails)) {
-        gim_game_invite_fail('Nessuna email valida.');
+        gim_game_invite_fail(__('Nessuna email valida.', 'innerplay-inviti-manager'));
     }
     if (count($emails) !== 1) {
-        gim_game_invite_fail('Seleziona un solo contatto.');
+        gim_game_invite_fail(__('Seleziona un solo contatto.', 'innerplay-inviti-manager'));
     }
 
     $invited_email = $emails[0];
@@ -788,7 +800,7 @@ function gim_attiva_gioco()
     ], ['%d','%d','%s','%s','%d','%s','%s','%s']);
 
     if ($ins === false) {
-        gim_game_invite_fail('Errore nella creazione della sessione.', 500);
+        gim_game_invite_fail(__('Errore nella creazione della sessione.', 'innerplay-inviti-manager'), 500);
     }
 
     $session_id = (int) $wpdb->insert_id;
@@ -821,8 +833,8 @@ function gim_attiva_gioco()
         ));
     }
 
-    echo '<div class="dashboard-feedback dashboard-feedback--success">Partita creata per: ' . esc_html($invited_email) . '</div>';
-    echo '<div>Link sessione: <a href="' . esc_url($link) . '" target="_blank">' . esc_html($link) . '</a></div>';
+    echo ('<div class="dashboard-feedback dashboard-feedback--success">' . esc_html__('Partita creata per:', 'innerplay-inviti-manager') . ' ') . esc_html($invited_email) . '</div>';
+    echo ('<div>' . esc_html__('Link sessione:', 'innerplay-inviti-manager') . ' <a href="') . esc_url($link) . '" target="_blank">' . esc_html($link) . '</a></div>';
     wp_die();
 }
 
@@ -843,18 +855,18 @@ add_action('wp_ajax_aggiungi_contatto_utente', 'cim_aggiungi_contatto_utente');
 function cim_aggiungi_contatto_utente()
 {
     if (!is_user_logged_in()) {
-        wp_die('Non autorizzato');
+        wp_die(__('Non autorizzato', 'innerplay-inviti-manager'));
     }
 
     if (!check_ajax_referer('rubrica_contatti', 'nonce', false)) {
-        cim_rubrica_feedback('Sessione scaduta. Ricarica la pagina e riprova.', 'error');
+        cim_rubrica_feedback(__('Sessione scaduta. Ricarica la pagina e riprova.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
     global $wpdb;
 
     if (!gim_ensure_contacts_table()) {
-        cim_rubrica_feedback('Rubrica non disponibile in questo momento.', 'error');
+        cim_rubrica_feedback(__('Rubrica non disponibile in questo momento.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
@@ -863,12 +875,12 @@ function cim_aggiungi_contatto_utente()
     $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
 
     if ($nome === '') {
-        cim_rubrica_feedback('Inserisci un nome.', 'error');
+        cim_rubrica_feedback(__('Inserisci un nome.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
     if (!is_email($email)) {
-        cim_rubrica_feedback('Email non valida.', 'error');
+        cim_rubrica_feedback(__('Email non valida.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
@@ -882,7 +894,7 @@ function cim_aggiungi_contatto_utente()
     ));
 
     if ($exists) {
-        cim_rubrica_feedback('Questo contatto è già presente.', 'warning');
+        cim_rubrica_feedback(__('Questo contatto è già presente.', 'innerplay-inviti-manager'), 'warning');
         wp_die();
     }
 
@@ -893,11 +905,11 @@ function cim_aggiungi_contatto_utente()
     ], ['%d', '%s', '%s']);
 
     if ($inserted === false) {
-        cim_rubrica_feedback('Errore durante il salvataggio del contatto.', 'error');
+        cim_rubrica_feedback(__('Errore durante il salvataggio del contatto.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
-    cim_rubrica_feedback('Contatto aggiunto correttamente.', 'success');
+    cim_rubrica_feedback(__('Contatto aggiunto correttamente.', 'innerplay-inviti-manager'), 'success');
     wp_die();
 }
 
@@ -911,18 +923,18 @@ add_action('wp_ajax_elimina_contatto_utente', 'cim_elimina_contatto_utente');
 function cim_elimina_contatto_utente()
 {
     if (!is_user_logged_in()) {
-        wp_die('Non autorizzato');
+        wp_die(__('Non autorizzato', 'innerplay-inviti-manager'));
     }
 
     if (!check_ajax_referer('rubrica_contatti', 'nonce', false)) {
-        cim_rubrica_feedback('Sessione scaduta. Ricarica la pagina e riprova.', 'error');
+        cim_rubrica_feedback(__('Sessione scaduta. Ricarica la pagina e riprova.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
     global $wpdb;
 
     if (!gim_ensure_contacts_table()) {
-        cim_rubrica_feedback('Rubrica non disponibile in questo momento.', 'error');
+        cim_rubrica_feedback(__('Rubrica non disponibile in questo momento.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
@@ -930,7 +942,7 @@ function cim_elimina_contatto_utente()
     $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
 
     if (!is_email($email)) {
-        cim_rubrica_feedback('Contatto non valido.', 'error');
+        cim_rubrica_feedback(__('Contatto non valido.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
@@ -942,16 +954,16 @@ function cim_elimina_contatto_utente()
     ));
 
     if ($deleted === false) {
-        cim_rubrica_feedback('Errore durante l\'eliminazione del contatto.', 'error');
+        cim_rubrica_feedback(__('Errore durante l\'eliminazione del contatto.', 'innerplay-inviti-manager'), 'error');
         wp_die();
     }
 
     if ((int) $deleted === 0) {
-        cim_rubrica_feedback('Contatto non trovato.', 'warning');
+        cim_rubrica_feedback(__('Contatto non trovato.', 'innerplay-inviti-manager'), 'warning');
         wp_die();
     }
 
-    cim_rubrica_feedback('Contatto eliminato correttamente.', 'success');
+    cim_rubrica_feedback(__('Contatto eliminato correttamente.', 'innerplay-inviti-manager'), 'success');
     wp_die();
 }
 
@@ -977,7 +989,7 @@ function cim_carica_contatti_utente()
     global $wpdb;
 
     if (!gim_ensure_contacts_table()) {
-        echo '<p style="color:red;">Rubrica non disponibile in questo momento.</p>';
+        echo ('<p style="color:red;">' . esc_html__('Rubrica non disponibile in questo momento.', 'innerplay-inviti-manager') . '</p>');
         wp_die();
     }
 
@@ -990,7 +1002,7 @@ function cim_carica_contatti_utente()
     ));
 
     if ($contatti === null) {
-        echo '<p style="color:red;">Errore nel caricamento contatti.</p>';
+        echo ('<p style="color:red;">' . esc_html__('Errore nel caricamento contatti.', 'innerplay-inviti-manager') . '</p>');
         wp_die();
     }
 
@@ -1001,7 +1013,7 @@ function cim_carica_contatti_utente()
 
         // Vista per la modale
         if (!$contatti) {
-            echo '<p>Nessun contatto trovato.</p>';
+            echo ('<p data-contacts-empty>' . esc_html__('Nessun contatto trovato.', 'innerplay-inviti-manager') . '</p>');
         } else {
             echo '<ul class="invite-contact-options" style="max-height:280px; overflow:auto; padding-left:0;">';
             foreach ($contatti as $c) {
@@ -1015,7 +1027,7 @@ function cim_carica_contatti_utente()
     } else {
         // Vista rubrica
         if (!$contatti) {
-            echo '<p class="rubrica-empty-state">La rubrica è vuota.</p>';
+            echo ('<p class="rubrica-empty-state">' . esc_html__('La rubrica è vuota.', 'innerplay-inviti-manager') . '</p>');
         } else {
             echo '<div class="rubrica-contact-list">';
             foreach ($contatti as $c) {
@@ -1024,7 +1036,7 @@ function cim_carica_contatti_utente()
                 echo '<strong class="rubrica-contact-name">' . esc_html($c->nome) . '</strong>';
                 echo '<span class="rubrica-contact-email">' . esc_html($c->email) . '</span>';
                 echo '</div>';
-                echo '<button type="button" class="rubrica-delete-btn" data-contact-name="' . esc_attr($c->nome) . '" data-contact-email="' . esc_attr($c->email) . '">Elimina</button>';
+                echo '<button type="button" class="rubrica-delete-btn" data-contact-name="' . esc_attr($c->nome) . '" data-contact-email="' . esc_attr($c->email) . ('">' . esc_html__('Elimina', 'innerplay-inviti-manager') . '</button>');
                 echo '</div>';
             }
             echo '</div>';
@@ -1036,3 +1048,8 @@ function cim_carica_contatti_utente()
 
 require_once plugin_dir_path(__FILE__) . 'includes/invited-dashboard.php';
 require_once plugin_dir_path(__FILE__) . 'includes/invite-registration.php';
+
+// Frontend translations, editable with Loco Translate.
+add_action('init', static function () {
+    load_plugin_textdomain('innerplay-inviti-manager', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});

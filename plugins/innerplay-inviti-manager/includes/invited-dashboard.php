@@ -46,12 +46,12 @@ function gim_invited_dashboard_format_datetime($value) {
 
 function gim_invited_dashboard_status_label($status) {
     $labels = array(
-        'active' => 'Attivo',
-        'scheduled' => 'Programmato',
-        'consumed' => 'Utilizzato',
-        'expired' => 'Scaduto',
-        'archived' => 'Concluso',
-        'revoked' => 'Revocato',
+        'active' => __('Attivo', 'innerplay-inviti-manager'),
+        'scheduled' => __('Programmato', 'innerplay-inviti-manager'),
+        'consumed' => __('Utilizzato', 'innerplay-inviti-manager'),
+        'expired' => __('Scaduto', 'innerplay-inviti-manager'),
+        'archived' => __('Concluso', 'innerplay-inviti-manager'),
+        'revoked' => __('Revocato', 'innerplay-inviti-manager'),
     );
 
     return isset($labels[$status]) ? $labels[$status] : ucfirst((string) $status);
@@ -164,7 +164,7 @@ function gim_get_received_scrivania_invites($user_id = 0, $limit = 100) {
         $invites[] = array(
             'type' => 'scrivania',
             'id' => intval($row['id'] ?? 0),
-            'title' => !empty($row['session_name']) ? (string) $row['session_name'] : 'Sessione Scrivania',
+            'title' => !empty($row['session_name']) ? (string) $row['session_name'] : __('Sessione Scrivania', 'innerplay-inviti-manager'),
             'inviter_name' => $inviter instanceof WP_User ? (string) $inviter->display_name : '',
             'role' => !empty($row['role']) ? (string) $row['role'] : 'viewer',
             'status' => $status,
@@ -244,7 +244,7 @@ function gim_get_received_game_invites($user_id = 0, $limit = 100) {
             $title = trim((string) get_field('titolo_gioco', $game_id));
         }
         if ($title === '') {
-            $title = !empty($row['game_post_title']) ? (string) $row['game_post_title'] : ('Gioco #' . $game_id);
+            $title = !empty($row['game_post_title']) ? (string) $row['game_post_title'] : (__('Gioco #', 'innerplay-inviti-manager') . $game_id);
         }
 
         $uuid = isset($row['invito_uuid']) ? (string) $row['invito_uuid'] : '';
@@ -288,9 +288,9 @@ function gim_user_has_received_invites($user_id = 0) {
 
 function gim_invited_dashboard_role_label($role) {
     $labels = array(
-        'viewer' => 'Visualizzatore',
-        'editor' => 'Editor',
-        'admin' => 'Amministratore',
+        'viewer' => __('Visualizzatore', 'innerplay-inviti-manager'),
+        'editor' => __('Editor', 'innerplay-inviti-manager'),
+        'admin' => __('Amministratore', 'innerplay-inviti-manager'),
     );
 
     return isset($labels[$role]) ? $labels[$role] : ucfirst((string) $role);
@@ -311,11 +311,10 @@ function gim_render_invited_dashboard_section($title, $section_class, $invites, 
     <section class="invited-dashboard-section <?php echo esc_attr($section_class); ?>">
         <div class="invited-dashboard-section-heading">
             <h2><?php echo esc_html($title); ?></h2>
-            <span class="invited-dashboard-count"><?php echo intval(count($invites)); ?></span>
         </div>
 
         <?php if (empty($invites)) : ?>
-            <p class="invited-dashboard-empty">Non hai ancora ricevuto inviti in questa sezione.</p>
+            <p class="invited-dashboard-empty"><?php echo esc_html__('Non hai ancora ricevuto inviti in questa sezione.', 'innerplay-inviti-manager'); ?></p>
         <?php else : ?>
             <div class="invited-dashboard-list">
                 <?php foreach ($invites as $invite) : ?>
@@ -331,19 +330,19 @@ function gim_render_invited_dashboard_section($title, $section_class, $invites, 
 
                                 <dl class="invited-dashboard-meta">
                                     <?php if (!empty($invite['inviter_name'])) : ?>
-                                        <div><dt>Invitato da</dt><dd><?php echo esc_html($invite['inviter_name']); ?></dd></div>
+                                        <div><dt><?php echo esc_html__('Invitato da', 'innerplay-inviti-manager'); ?></dt><dd><?php echo esc_html($invite['inviter_name']); ?></dd></div>
                                     <?php endif; ?>
                                     <?php if (!empty($invite['when'])) : ?>
-                                        <div><dt>Quando</dt><dd><?php echo esc_html($invite['when']); ?></dd></div>
+                                        <div><dt><?php echo esc_html__('Quando', 'innerplay-inviti-manager'); ?></dt><dd><?php echo esc_html($invite['when']); ?></dd></div>
                                     <?php endif; ?>
                                     <?php if (!empty($invite['role'])) : ?>
-                                        <div><dt>Ruolo</dt><dd><?php echo esc_html(gim_invited_dashboard_role_label($invite['role'])); ?></dd></div>
+                                        <div><dt><?php echo esc_html__('Ruolo', 'innerplay-inviti-manager'); ?></dt><dd><?php echo esc_html(gim_invited_dashboard_role_label($invite['role'])); ?></dd></div>
                                     <?php endif; ?>
                                     <?php if (!empty($invite['received_at'])) : ?>
-                                        <div><dt>Ricevuto</dt><dd><?php echo esc_html($invite['received_at']); ?></dd></div>
+                                        <div><dt><?php echo esc_html__('Ricevuto', 'innerplay-inviti-manager'); ?></dt><dd><?php echo esc_html($invite['received_at']); ?></dd></div>
                                     <?php endif; ?>
                                     <?php if (!empty($invite['expires_at'])) : ?>
-                                        <div><dt>Scadenza</dt><dd><?php echo esc_html($invite['expires_at']); ?></dd></div>
+                                        <div><dt><?php echo esc_html__('Scadenza', 'innerplay-inviti-manager'); ?></dt><dd><?php echo esc_html($invite['expires_at']); ?></dd></div>
                                     <?php endif; ?>
                                 </dl>
                             </div>
@@ -354,7 +353,7 @@ function gim_render_invited_dashboard_section($title, $section_class, $invites, 
                                         <?php echo esc_html($button_label); ?>
                                     </a>
                                 <?php else : ?>
-                                    <span class="invited-dashboard-unavailable">Non disponibile</span>
+                                    <span class="invited-dashboard-unavailable"><?php echo esc_html__('Non disponibile', 'innerplay-inviti-manager'); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -371,7 +370,7 @@ function gim_invited_dashboard_shortcode() {
     static $instance = 0;
 
     if (!is_user_logged_in()) {
-        return '<p class="invited-dashboard-login-required"><a href="' . esc_url(wp_login_url(get_permalink())) . '">Accedi per vedere i tuoi inviti</a>.</p>';
+        return '<p class="invited-dashboard-login-required"><a href="' . esc_url(wp_login_url(get_permalink())) . ('">' . esc_html__('Accedi per vedere i tuoi inviti', 'innerplay-inviti-manager') . '</a>.</p>');
     }
 
     gim_enqueue_invited_dashboard_styles();
@@ -392,9 +391,9 @@ function gim_invited_dashboard_shortcode() {
     ?>
     <div class="invited-dashboard">
         <header class="invited-dashboard-header">
-            <p class="invited-dashboard-eyebrow">I miei inviti</p>
-            <h1>Ciao, <?php echo esc_html($user->display_name); ?></h1>
-            <p>Da qui puoi accedere alle sessioni e ai giochi a cui sei stato invitato.</p>
+            <p class="invited-dashboard-eyebrow"><?php echo esc_html__('I miei inviti', 'innerplay-inviti-manager'); ?></p>
+            <h1><?php echo esc_html__('Ciao,', 'innerplay-inviti-manager'); ?> <?php echo esc_html($user->display_name); ?></h1>
+            <p><?php echo esc_html__('Da qui puoi accedere alle sessioni e ai giochi a cui sei stato invitato.', 'innerplay-inviti-manager'); ?></p>
         </header>
 
         <div class="invited-dashboard-tabs" data-invited-dashboard-tabs>
@@ -409,7 +408,7 @@ function gim_invited_dashboard_shortcode() {
                     tabindex="0"
                     data-invited-dashboard-tab="active"
                 >
-                    Attivi
+                    <?php echo esc_html__('Attivi', 'innerplay-inviti-manager'); ?>
                     <span class="invited-dashboard-tab-count"><?php echo intval($active_count); ?></span>
                 </button>
                 <button
@@ -422,7 +421,7 @@ function gim_invited_dashboard_shortcode() {
                     tabindex="-1"
                     data-invited-dashboard-tab="history"
                 >
-                    Non più disponibili
+                    <?php echo esc_html__('Non più disponibili', 'innerplay-inviti-manager'); ?>
                     <span class="invited-dashboard-tab-count"><?php echo intval($history_count); ?></span>
                 </button>
             </div>
@@ -435,13 +434,13 @@ function gim_invited_dashboard_shortcode() {
                 data-invited-dashboard-panel="active"
             >
                 <?php if ($active_count === 0) : ?>
-                    <p class="invited-dashboard-empty">Non hai inviti attivi in questo momento.</p>
+                    <p class="invited-dashboard-empty"><?php echo esc_html__('Non hai inviti attivi in questo momento.', 'innerplay-inviti-manager'); ?></p>
                 <?php else : ?>
                     <?php if (!empty($active_scrivania)) : ?>
-                        <?php echo gim_render_invited_dashboard_section('Tool Scrivania', 'invited-dashboard-section--scrivania', $active_scrivania, 'Accedi alla scrivania'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php echo gim_render_invited_dashboard_section(__('Tool Scrivania', 'innerplay-inviti-manager'), 'invited-dashboard-section--scrivania', $active_scrivania, __('Accedi alla scrivania', 'innerplay-inviti-manager')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
                     <?php if (!empty($active_games)) : ?>
-                        <?php echo gim_render_invited_dashboard_section('Giochi', 'invited-dashboard-section--games', $active_games, 'Gioca'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php echo gim_render_invited_dashboard_section(__('Giochi', 'innerplay-inviti-manager'), 'invited-dashboard-section--games', $active_games, __('Gioca', 'innerplay-inviti-manager')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -455,13 +454,13 @@ function gim_invited_dashboard_shortcode() {
                 hidden
             >
                 <?php if ($history_count === 0) : ?>
-                    <p class="invited-dashboard-empty">Non ci sono inviti non più disponibili.</p>
+                    <p class="invited-dashboard-empty"><?php echo esc_html__('Non ci sono inviti non più disponibili.', 'innerplay-inviti-manager'); ?></p>
                 <?php else : ?>
                     <?php if (!empty($history_scrivania)) : ?>
-                        <?php echo gim_render_invited_dashboard_section('Tool Scrivania', 'invited-dashboard-section--scrivania', $history_scrivania, 'Apri la scrivania'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php echo gim_render_invited_dashboard_section(__('Tool Scrivania', 'innerplay-inviti-manager'), 'invited-dashboard-section--scrivania', $history_scrivania, __('Apri la scrivania', 'innerplay-inviti-manager')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
                     <?php if (!empty($history_games)) : ?>
-                        <?php echo gim_render_invited_dashboard_section('Giochi', 'invited-dashboard-section--games', $history_games, 'Gioca ancora'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        <?php echo gim_render_invited_dashboard_section(__('Giochi', 'innerplay-inviti-manager'), 'invited-dashboard-section--games', $history_games, __('Gioca ancora', 'innerplay-inviti-manager')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>

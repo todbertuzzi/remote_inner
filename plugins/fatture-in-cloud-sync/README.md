@@ -1,5 +1,66 @@
 # PMPro → Fatture in Cloud: collaudo con ordini PayPal Sandbox
 
+Piano di lavoro: [prossimi passi per la fatturazione](PROSSIMI-PASSI-FATTURAZIONE.md)
+(25 novembre 2026). Requisiti raccolti, matrice fiscale da confermare, attività di
+sviluppo e criteri di collaudo prima della produzione.
+
+Analisi da riprendere: [invio email della copia di cortesia della fattura](ANALISI-EMAIL-COPIA-CORTESIA.md)
+(25 novembre 2026). Confronto tra invio FIC o sito, PDF o link, fonti e decisioni
+aperte. L’invio delle copie di cortesia non è ancora implementato.
+
+## 0.10.0 — VIES/B2B UE e numerazioni /P e /R
+
+Incremento locale del 26 novembre 2026, da installare e collaudare. Guida completa:
+[COLLAUDO-0.10.0.md](COLLAUDO-0.10.0.md). Il semplice aggiornamento non abilita le nuove opzioni.
+
+- VIES sul server per venditore e cliente UE; esiti negativi, tecnici e dati discordanti distinti. Dichiarazione di uso professionale e stabilimento, riepilogo confermato in un secondo invio del modulo e copia fiscale immutabile. Cache positiva 15 minuti, un ritentativo tecnico, pausa di 60 secondi sui fallimenti del cliente.
+- B2B UE verificato: totale netto senza IVA italiana, aliquota FIC distinta con natura `N2.1`, destinatario `XXXXXXX`, Paese estero e causale art. 7-ter separata dal testo del piano. Le evidenze conservano date, identificativi, nome/indirizzo restituiti e riscontri disponibili.
+- Opzione `/P` per i nuovi checkout e `/R` per i relativi rinnovi autorizzati. FIC assegna il numero; tentativi e recuperi conservano il sezionale. Gli ordini e gli abbonamenti precedenti mantengono `/TEST`.
+- Ricontrolli VIES ogni 12 ore per abbonamento UE autorizzato, stato consultabile nella pagina Rinnovi. Per il collaudo il rinnovo richiede evidenza positiva nelle 24 ore prima dell’incasso. Nessuna riscrittura del passato o modifica dell’addebito PayPal.
+
+**Perimetro: PayPal Sandbox, EUR, documenti non elettronici.** Il monitor blocca i documenti in caso di eccezione; non sospende i pagamenti. Affidabilità del cron, durata fiscale delle verifiche, intervento prima degli addebiti e bollo estero restano da validare prima della produzione. I casi non confermabili, privati UE ed extra UE restano assistiti. SdI ed email non sono attivati.
+
+Le sezioni seguenti documentano le release precedenti: le limitazioni sull’estero e sui sezionali della 0.9.0 sono superate soltanto nel perimetro Sandbox descritto sopra.
+
+## 0.9.0 — primo incremento fiscale: netto + IVA italiana al checkout
+
+Release locale del 25 novembre 2026, da collaudare sul sito. In **Impostazioni →
+Prezzi netti e IVA al checkout** si abilita il calcolo del 22% sui nuovi checkout
+italiani PayPal Sandbox in EUR. L’opzione parte disattivata: il solo aggiornamento
+non cambia i prezzi o gli abbonamenti esistenti. Le descrizioni per piano restano
+quelle già configurabili nel plugin.
+
+Con l’opzione attiva, 100 euro netti diventano 122 euro al checkout e nel pagamento
+iniziale e ricorrente richiesto dal gateway. Il riepilogo mostra netto, IVA e
+totale per il primo pagamento e per ogni rinnovo, anche dopo l’applicazione di un
+codice sconto. La copia fiscale dell’ordine conserva regola e importi in centesimi;
+la fattura deve corrispondere a quella copia, anche nel flusso manuale. I rinnovi
+autorizzati ereditano la regola e il prezzo ricorrente originali.
+
+Sono bloccati prima del pagamento i conflitti con l’imposta standard PMPro, i
+calcoli incompatibili di altri filtri, errori di salvataggio della copia fiscale,
+valute/gateway non supportati e piani con prova o primo incasso differito. Welcome
+gratuito resta escluso. Il cambio di questa opzione riguarda i nuovi checkout:
+non modifica gli addebiti PayPal già autorizzati o le copie degli ordini esistenti.
+
+Il Paese viene scelto dall’elenco ISO di PMPro. In questo primo incremento i Paesi
+esteri mostrano un messaggio per l’acquisto assistito e sono bloccati sul server
+prima del pagamento. **VIES e l’automazione B2B UE sono il prossimo incremento**,
+da integrare insieme ai controlli precedenti ai rinnovi; non è ancora possibile
+acquistare automaticamente dall’estero. La regola zero bollo qui riguarda i casi
+italiani al 22%; resta aperta la verifica specifica dei futuri casi esteri.
+
+Documenti ancora **/TEST, non elettronici**, senza SdI o copie di cortesia.
+I sezionali `/P` e `/R` richiesti per la produzione sono nel piano di lavoro e
+non vengono attivati da questa release. Rimane il limite preesistente di 100
+registri nella ricerca degli audit webhook.
+
+Installazione, prove e limiti: [COLLAUDO-0.9.0.md](COLLAUDO-0.9.0.md).
+Test specifici: `php plugins/fatture-in-cloud-sync/tests/checkout-tax.php` e
+`php plugins/fatture-in-cloud-sync/tests/renewals.php`. I primi eseguono i metodi
+ufficiali di calcolo PMPro 3.8.9 e di pagamento PayPal 1.1.4 con archivio e API
+simulati; non certificano la versione del gateway installata sul sito.
+
 ## 0.8.0 — regole per piano e abilitazione automatica dei rinnovi
 
 In **Impostazioni → Automazione dei documenti → Fatturazione automatica per piano**

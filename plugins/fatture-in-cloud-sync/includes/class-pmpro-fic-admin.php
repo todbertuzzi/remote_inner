@@ -12,7 +12,7 @@ final class PMPro_FIC_Admin {
 
     public static function action_section(string $action): string {
         if (in_array($action, ['plan_rules_save', 'connect', 'auto_accounts', 'auto_enable', 'auto_pause'], true)) return 'impostazioni';
-        if (in_array($action, ['renewal_auto_retry', 'renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue'], true)) return 'rinnovi';
+        if (in_array($action, ['vies_renewal_check', 'renewal_auto_retry', 'renewal_enable', 'renewal_status', 'renewal_pause', 'renewal_enqueue'], true)) return 'rinnovi';
         if (in_array($action, PMPro_FIC_Test_Orders::ACTIONS, true) || in_array($action, ['auto_retry', 'auto_run', 'auto_status'], true)) return 'documenti';
         if ($action === 'simulate' || in_array($action, PMPro_FIC_Diagnostics::ACTIONS, true)) return 'assistenza';
         return 'panoramica';
@@ -27,8 +27,8 @@ final class PMPro_FIC_Admin {
     public static function enqueue(string $hook): void {
         if ($hook !== 'settings_page_' . PMPro_FattureInCloud_Sync::PAGE || !current_user_can('manage_options')) return;
         $url = plugin_dir_url(dirname(__DIR__) . '/fatture-in-cloud-sync.php') . 'assets/';
-        wp_enqueue_style('pmpro-fic-admin', $url . 'admin.css', [], '0.8.0');
-        wp_enqueue_script('pmpro-fic-admin', $url . 'admin.js', [], '0.8.0', true);
+        wp_enqueue_style('pmpro-fic-admin', $url . 'admin.css', [], '0.10.0');
+        wp_enqueue_script('pmpro-fic-admin', $url . 'admin.js', [], '0.10.0', true);
     }
 
     public static function render($plugin, $automation, $diagnostics, $orders, $result, string $action): void {
@@ -43,7 +43,7 @@ final class PMPro_FIC_Admin {
         $icons = ['panoramica' => 'dashboard', 'documenti' => 'media-document', 'rinnovi' => 'update', 'impostazioni' => 'admin-settings', 'assistenza' => 'sos'];
         echo '<div class="wrap fic-admin"><a class="screen-reader-text" href="#fic-content">Vai al contenuto della fatturazione</a><div class="fic-shell"><aside class="fic-sidebar"><div class="fic-brand"><span class="dashicons dashicons-media-spreadsheet" aria-hidden="true"></span><div><strong>Fatturazione</strong><small>PMPro · Fatture in Cloud</small></div></div><nav aria-label="Fatturazione">';
         foreach (self::SECTIONS as $key => $label) echo '<a href="' . esc_url(self::url($key)) . '"' . ($key === $section ? ' aria-current="page"' : '') . '><span class="dashicons dashicons-' . esc_attr($icons[$key]) . '" aria-hidden="true"></span>' . esc_html($label) . '</a>';
-        echo '</nav><div class="fic-side-note"><strong>Ambiente di collaudo</strong><p>Documenti /TEST<br>Versione 0.8.0</p></div></aside><main id="fic-content" class="fic-content" tabindex="-1"><header class="fic-heading"><p class="fic-eyebrow">PMPro → Fatture in Cloud</p><h1>' . esc_html(self::SECTIONS[$section]) . '</h1><p>' . esc_html($descriptions[$section]) . '</p></header><div class="fic-sandbox"><strong>Modalità di prova · PayPal Sandbox</strong><span>Documenti nell’azienda di prova, nel sezionale /TEST. Nessun invio allo SDI o via email.</span></div>';
+        echo '</nav><div class="fic-side-note"><strong>Ambiente di collaudo</strong><p>Sezionali /TEST oppure /P e /R<br>Versione 0.10.0</p></div></aside><main id="fic-content" class="fic-content" tabindex="-1"><header class="fic-heading"><p class="fic-eyebrow">PMPro → Fatture in Cloud</p><h1>' . esc_html(self::SECTIONS[$section]) . '</h1><p>' . esc_html($descriptions[$section]) . '</p></header><div class="fic-sandbox"><strong>Modalità di prova · PayPal Sandbox</strong><span>Documenti nell’azienda di prova, nel sezionale salvato nell’ordine (/TEST, /P o /R). Nessun invio allo SDI o via email.</span></div>';
         settings_errors(PMPro_FattureInCloud_Sync::OPTION_NAME);
         $delegated = in_array($action, PMPro_FIC_Test_Orders::ACTIONS, true) || in_array($action, PMPro_FIC_Automation::ACTIONS, true) || in_array($action, PMPro_FIC_Diagnostics::ACTIONS, true);
         if (is_wp_error($result) && !$delegated) echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html($result->get_error_message()) . '</p></div>';
@@ -55,11 +55,12 @@ final class PMPro_FIC_Admin {
             echo '<details class="fic-card fic-disclosure"' . (in_array($action, PMPro_FIC_Test_Orders::ACTIONS, true) ? ' open' : '') . '><summary>Operazioni manuali e recupero anomalie</summary><p>Creazione guidata, verifica di invii incerti e riconciliazione del primo incasso su due ordini.</p>';
             $orders->render($result, $action); echo '</details>';
         } elseif ($section === 'rinnovi') {
-            echo '<div class="fic-callout"><strong>Autorizzi la fatturazione, non gli addebiti.</strong><p>PayPal gestisce autonomamente i rinnovi degli abbonamenti. Questi comandi autorizzano o sospendono soltanto i documenti /TEST per i nuovi incassi. La prossima data di addebito va verificata in PayPal.</p></div>';
+            echo '<div class="fic-callout"><strong>Autorizzi la fatturazione, non gli addebiti.</strong><p>PayPal gestisce autonomamente i rinnovi degli abbonamenti. Questi comandi autorizzano o sospendono soltanto i documenti di collaudo per i nuovi incassi. La prossima data di addebito va verificata in PayPal.</p></div>';
             self::renewal_jobs();
             echo '<section class="fic-card"><h2>Autorizzazioni registrate</h2>'; self::renewal_list($automation); echo '</section>';
             echo '<section class="fic-card">'; $automation->render($result, $action, $section); echo '</section>';
         } elseif ($section === 'impostazioni') {
+            PMPro_FIC_Checkout_Tax::render_settings();
             echo '<section class="fic-card"><h2>Collegamento e regole dei documenti</h2>'; $plugin->render_connection_settings(); echo '</section>';
             echo '<section class="fic-card"><h2>Automazione dei documenti</h2>'; $automation->render($result, $action, $section); echo '</section>';
         } else {
@@ -199,6 +200,7 @@ final class PMPro_FIC_Admin {
             $policy = $row['policy'];
             $matches = ($policy['scope'] === ($config['scope'] ?? null) && $policy['company_id'] === ($config['company_id'] ?? null) && $policy['account_id'] === ($config['account_id'] ?? null));
             $label = $row['paused'] ? 'Fatturazione sospesa' : (!$matches ? 'Configurazione da verificare' : (is_wp_error($enabled) ? 'Autorizzata · automazione non operativa' : 'Fatturazione autorizzata'));
+            echo '<p>' . esc_html(PMPro_FIC_EU_Renewals::status($policy)) . '</p>';
             echo '<article class="fic-policy"><div><h3>Ordine iniziale #' . (int) $policy['source_order_id'] . '</h3><p>' . esc_html($policy['subscription_id']) . '</p></div><div><span class="fic-badge">' . esc_html($label) . '</span><p>Incassi successivi al ' . esc_html(gmdate('d/m/Y H:i:s', $policy['effective_from'])) . ' UTC.</p><p class="fic-muted">Copia fiscale dell’ordine #' . (int) $policy['source_order_id'] . '.</p><p class="fic-muted">' . (($policy['authorization_origin']['type'] ?? '') === 'plan' ? 'Abilitazione automatica dal piano #' . (int) $policy['level_id'] : 'Autorizzazione manuale') . '</p></div></article>';
         }
         echo '<div class="fic-pagination"><span>Pagina ' . $page . ' · fino a 20 autorizzazioni</span>';

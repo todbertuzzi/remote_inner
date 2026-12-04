@@ -1,0 +1,421 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: innerplay-inviti-manager\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: innerplay-inviti-manager\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: includes/invite-registration.php:198
+msgid "Accedi alla partita a cui sei stato invitato."
+msgstr ""
+
+#: includes/invited-dashboard.php:440
+msgid "Accedi alla scrivania"
+msgstr ""
+
+#: includes/invite-registration.php:198
+msgid "Accedi alla sessione Scrivania a cui sei stato invitato."
+msgstr ""
+
+#: includes/invite-registration.php:197
+msgid "Accedi per partecipare"
+msgstr ""
+
+#: includes/invited-dashboard.php:373
+msgid "Accedi per vedere i tuoi inviti"
+msgstr ""
+
+#: includes/invite-registration.php:161
+msgid "Accesso all’invito"
+msgstr ""
+
+#: includes/invite-registration.php:212
+msgid "Almeno 8 caratteri."
+msgstr ""
+
+#: includes/invited-dashboard.php:293
+msgid "Amministratore"
+msgstr ""
+
+#: innerplay-inviti-manager.php:205
+msgid "Anteprima riservata agli amministratori."
+msgstr ""
+
+#: includes/invited-dashboard.php:460
+msgid "Apri la scrivania"
+msgstr ""
+
+#: includes/invited-dashboard.php:411
+msgid "Attivi"
+msgstr ""
+
+#: includes/invited-dashboard.php:49
+msgid "Attivo"
+msgstr ""
+
+#: innerplay-inviti-manager.php:217
+msgid "Autenticazione richiesta."
+msgstr ""
+
+#: includes/invited-dashboard.php:395
+msgid "Ciao,"
+msgstr ""
+
+#: includes/invited-dashboard.php:53
+msgid "Concluso"
+msgstr ""
+
+#: includes/invite-registration.php:121
+msgid "Conferma prima il tuo invito."
+msgstr ""
+
+#: innerplay-inviti-manager.php:912
+msgid "Contatto aggiunto correttamente."
+msgstr ""
+
+#: innerplay-inviti-manager.php:966
+msgid "Contatto eliminato correttamente."
+msgstr ""
+
+#: innerplay-inviti-manager.php:962
+msgid "Contatto non trovato."
+msgstr ""
+
+#: innerplay-inviti-manager.php:945
+msgid "Contatto non valido."
+msgstr ""
+
+#: innerplay-inviti-manager.php:223
+msgid "Controllo accessi non disponibile."
+msgstr ""
+
+#: includes/invite-registration.php:213
+msgid "Crea account e continua"
+msgstr ""
+
+#: includes/invite-registration.php:197
+msgid "Crea il tuo account per partecipare"
+msgstr ""
+
+#: includes/invited-dashboard.php:396
+msgid "Da qui puoi accedere alle sessioni e ai giochi a cui sei stato invitato."
+msgstr ""
+
+#: innerplay-inviti-manager.php:612
+msgid "Data o orario non validi."
+msgstr ""
+
+#: innerplay-inviti-manager.php:606
+msgid "Dati mancanti o non validi."
+msgstr ""
+
+#: innerplay-inviti-manager.php:753
+msgid "Dati mancanti: seleziona un gioco e almeno un contatto."
+msgstr ""
+
+#: innerplay-inviti-manager.php:737
+msgid "Devi essere loggato."
+msgstr ""
+
+#: includes/invited-dashboard.php:292
+msgid "Editor"
+msgstr ""
+
+#: innerplay-inviti-manager.php:1039
+msgid "Elimina"
+msgstr ""
+
+#: includes/invite-registration.php:209
+msgid "Email dell’invito"
+msgstr ""
+
+#: innerplay-inviti-manager.php:883
+msgid "Email non valida."
+msgstr ""
+
+#: innerplay-inviti-manager.php:908
+msgid "Errore durante il salvataggio del contatto."
+msgstr ""
+
+#: innerplay-inviti-manager.php:957
+msgid "Errore durante l'eliminazione del contatto."
+msgstr ""
+
+#: innerplay-inviti-manager.php:1005
+msgid "Errore nel caricamento contatti."
+msgstr ""
+
+#: innerplay-inviti-manager.php:657 innerplay-inviti-manager.php:803
+msgid "Errore nella creazione della sessione."
+msgstr ""
+
+#: includes/invited-dashboard.php:443
+msgid "Gioca"
+msgstr ""
+
+#: includes/invited-dashboard.php:463
+msgid "Gioca ancora"
+msgstr ""
+
+#: includes/invited-dashboard.php:443 includes/invited-dashboard.php:463
+msgid "Giochi"
+msgstr ""
+
+#: includes/invited-dashboard.php:247
+msgid "Gioco #"
+msgstr ""
+
+#: innerplay-inviti-manager.php:220 innerplay-inviti-manager.php:759
+msgid "Gioco non valido."
+msgstr ""
+
+#: innerplay-inviti-manager.php:648
+msgid "Gli utenti Welcome possono creare massimo 1 sessione. Fai upgrade del tuo piano per creare più sessioni."
+msgstr ""
+
+#: includes/invite-registration.php:203
+msgid "Hai dimenticato la password?"
+msgstr ""
+
+#: includes/invite-registration.php:113
+msgid "Hai già effettuato l’accesso."
+msgstr ""
+
+#: includes/invite-registration.php:196
+msgid "Hai ricevuto un invito"
+msgstr ""
+
+#: includes/invited-dashboard.php:394
+msgid "I miei inviti"
+msgstr ""
+
+#: includes/invite-registration.php:71
+msgid "Il gioco non è disponibile."
+msgstr ""
+
+#: innerplay-inviti-manager.php:600
+msgid "Il mazzo selezionato non è valido."
+msgstr ""
+
+#: includes/invite-registration.php:116
+msgid "Il modulo è scaduto. Ricarica la pagina e riprova."
+msgstr ""
+
+#: innerplay-inviti-manager.php:226
+msgid "Il tuo piano non consente di aprire l’anteprima di questo gioco."
+msgstr ""
+
+#: innerplay-inviti-manager.php:575
+msgid "Il tuo piano non consente di creare sessioni Scrivania."
+msgstr ""
+
+#: innerplay-inviti-manager.php:763
+msgid "Il tuo piano non consente di invitare utenti a questo gioco."
+msgstr ""
+
+#: innerplay-inviti-manager.php:255
+msgid "Impossibile preparare l’anteprima del gioco. Riprova."
+msgstr ""
+
+#: includes/invite-registration.php:130
+msgid "Inserisci un nome utente valido, di massimo 60 caratteri."
+msgstr ""
+
+#: innerplay-inviti-manager.php:878
+msgid "Inserisci un nome."
+msgstr ""
+
+#: includes/invited-dashboard.php:333
+msgid "Invitato da"
+msgstr ""
+
+#: innerplay-inviti-manager.php:690
+#, php-format
+msgid "Inviti inviati: %d"
+msgstr ""
+
+#: includes/invite-registration.php:61
+msgid "Invito non trovato."
+msgstr ""
+
+#: innerplay-inviti-manager.php:1030
+msgid "La rubrica è vuota."
+msgstr ""
+
+#: includes/invite-registration.php:80
+msgid "La sessione Scrivania non è disponibile."
+msgstr ""
+
+#: includes/invite-registration.php:56
+msgid "Link di invito non valido."
+msgstr ""
+
+#: innerplay-inviti-manager.php:837
+msgid "Link sessione:"
+msgstr ""
+
+#: includes/invite-registration.php:210
+msgid "L’account verrà creato con l’indirizzo email a cui è stato inviato questo invito."
+msgstr ""
+
+#: includes/invite-registration.php:86
+msgid "L’invito non ha un destinatario valido."
+msgstr ""
+
+#: innerplay-inviti-manager.php:415
+msgid "Mazzo 0"
+msgstr ""
+
+#: innerplay-inviti-manager.php:416
+msgid "Mazzo 1"
+msgstr ""
+
+#: innerplay-inviti-manager.php:1016
+msgid "Nessun contatto trovato."
+msgstr ""
+
+#: innerplay-inviti-manager.php:631
+msgid "Nessun contatto valido."
+msgstr ""
+
+#: innerplay-inviti-manager.php:769
+msgid "Nessuna email valida."
+msgstr ""
+
+#: includes/invite-registration.php:208
+msgid "Nome utente"
+msgstr ""
+
+#: innerplay-inviti-manager.php:858 innerplay-inviti-manager.php:926
+msgid "Non autorizzato"
+msgstr ""
+
+#: includes/invited-dashboard.php:457
+msgid "Non ci sono inviti non più disponibili."
+msgstr ""
+
+#: includes/invited-dashboard.php:356
+msgid "Non disponibile"
+msgstr ""
+
+#: includes/invited-dashboard.php:317
+msgid "Non hai ancora ricevuto inviti in questa sezione."
+msgstr ""
+
+#: includes/invited-dashboard.php:437
+msgid "Non hai inviti attivi in questo momento."
+msgstr ""
+
+#: includes/invited-dashboard.php:424
+msgid "Non più disponibili"
+msgstr ""
+
+#: innerplay-inviti-manager.php:416
+msgid "Orizzontale 4/3"
+msgstr ""
+
+#: innerplay-inviti-manager.php:836
+msgid "Partita creata per:"
+msgstr ""
+
+#: includes/invited-dashboard.php:50
+msgid "Programmato"
+msgstr ""
+
+#: innerplay-inviti-manager.php:621
+msgid "Puoi invitare al massimo 8 utenti alla Scrivania."
+msgstr ""
+
+#: includes/invited-dashboard.php:336
+msgid "Quando"
+msgstr ""
+
+#: innerplay-inviti-manager.php:897
+msgid "Questo contatto è già presente."
+msgstr ""
+
+#: includes/invite-registration.php:64
+msgid "Questo invito non è disponibile."
+msgstr ""
+
+#: includes/invite-registration.php:124
+msgid "Questo invito è associato a un account esistente. Accedi per continuare."
+msgstr ""
+
+#: includes/invite-registration.php:67
+msgid "Questo invito è scaduto. Chiedi un nuovo invito a chi ti ha invitato."
+msgstr ""
+
+#: includes/invite-registration.php:132
+msgid "Questo nome utente è già utilizzato. Scegline un altro."
+msgstr ""
+
+#: includes/invited-dashboard.php:54
+msgid "Revocato"
+msgstr ""
+
+#: includes/invited-dashboard.php:342
+msgid "Ricevuto"
+msgstr ""
+
+#: innerplay-inviti-manager.php:560 innerplay-inviti-manager.php:741
+msgid "Richiesta non valida o scaduta. Ricarica la pagina e riprova."
+msgstr ""
+
+#: innerplay-inviti-manager.php:869 innerplay-inviti-manager.php:937 innerplay-inviti-manager.php:992
+msgid "Rubrica non disponibile in questo momento."
+msgstr ""
+
+#: includes/invited-dashboard.php:339
+msgid "Ruolo"
+msgstr ""
+
+#: includes/invited-dashboard.php:345
+msgid "Scadenza"
+msgstr ""
+
+#: includes/invited-dashboard.php:52
+msgid "Scaduto"
+msgstr ""
+
+#: includes/invite-registration.php:211
+msgid "Scegli una password"
+msgstr ""
+
+#: includes/invite-registration.php:134
+msgid "Scegli una password di almeno 8 caratteri."
+msgstr ""
+
+#: innerplay-inviti-manager.php:772
+msgid "Seleziona un solo contatto."
+msgstr ""
+
+#: includes/invited-dashboard.php:167
+msgid "Sessione Scrivania"
+msgstr ""
+
+#: innerplay-inviti-manager.php:862 innerplay-inviti-manager.php:930
+msgid "Sessione scaduta. Ricarica la pagina e riprova."
+msgstr ""
+
+#: includes/invited-dashboard.php:440 includes/invited-dashboard.php:460
+msgid "Tool Scrivania"
+msgstr ""
+
+#: includes/invite-registration.php:201
+msgid "Usa l’account associato all’invito."
+msgstr ""
+
+#: innerplay-inviti-manager.php:557
+msgid "Utente non loggato."
+msgstr ""
+
+#: includes/invited-dashboard.php:51
+msgid "Utilizzato"
+msgstr ""
+
+#: innerplay-inviti-manager.php:415
+msgid "Verticale"
+msgstr ""
+
+#: includes/invited-dashboard.php:291
+msgid "Visualizzatore"
+msgstr ""
+

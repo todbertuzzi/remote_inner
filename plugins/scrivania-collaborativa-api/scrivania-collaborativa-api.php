@@ -4,6 +4,8 @@
  * Description: API e integrazione con Pusher per il tool Scrivania
  * Version: 1.1.0
  * Author: Emiliano Pallini
+ * Text Domain: scrivania-collaborativa-api
+ * Domain Path: /languages
  */
 
 defined('ABSPATH') || exit;
@@ -372,3 +374,10 @@ class Scrivania_Collaborativa_API_Loader {
 
 // Initialize the plugin
 Scrivania_Collaborativa_API_Loader::get_instance();
+
+// Frontend translations, editable with Loco Translate.
+add_action('init', static function () {
+    load_plugin_textdomain('scrivania-collaborativa-api', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
+
+require_once __DIR__ . '/languages/frontend-js.php';

@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/automatic-paypal-recovery.php */
 define('PMPRO_FIC_AUTOMATION_BOOTSTRAP', true);
 define('PMPRO_FIC_PAYPAL_BOOTSTRAP', true);

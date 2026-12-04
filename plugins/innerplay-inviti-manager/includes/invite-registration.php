@@ -53,22 +53,22 @@ function gim_scrivania_invite_matches_user($invite, $user) {
 function gim_get_invite_registration_context($kind, $token) {
     global $wpdb;
     if (!is_string($token) || $token === '' || strlen($token) > 191 || !in_array($kind, array('game', 'scrivania'), true)) {
-        return new WP_Error('invalid_invite', 'Link di invito non valido.', array('status' => 400));
+        return new WP_Error('invalid_invite', __('Link di invito non valido.', 'innerplay-inviti-manager'), array('status' => 400));
     }
     $table = $wpdb->prefix . ($kind === 'game' ? 'game_sessions' : 'scrivania_invitati');
     $column = $kind === 'game' ? 'invito_uuid' : 'token';
     $invite = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE {$column} = %s", $token));
-    if (!$invite) return new WP_Error('invite_not_found', 'Invito non trovato.', array('status' => 404));
+    if (!$invite) return new WP_Error('invite_not_found', __('Invito non trovato.', 'innerplay-inviti-manager'), array('status' => 404));
     $status = strtolower(trim((string) ($invite->status ?? '')));
     if (!empty($invite->revoked_at) || in_array($status, array('revoked', 'cancelled', 'canceled', 'admin_preview', 'member_preview'), true)) {
-        return new WP_Error('invite_unavailable', 'Questo invito non è disponibile.', array('status' => 403));
+        return new WP_Error('invite_unavailable', __('Questo invito non è disponibile.', 'innerplay-inviti-manager'), array('status' => 403));
     }
     if ($status === 'expired' || (!empty($invite->expires_at) && current_time('timestamp') > strtotime($invite->expires_at))) {
-        return new WP_Error('invite_expired', 'Questo invito è scaduto. Chiedi un nuovo invito a chi ti ha invitato.', array('status' => 410));
+        return new WP_Error('invite_expired', __('Questo invito è scaduto. Chiedi un nuovo invito a chi ti ha invitato.', 'innerplay-inviti-manager'), array('status' => 410));
     }
     if ($kind === 'game') {
         if (get_post_type($invite->gioco_id) !== 'gioco' || get_post_status($invite->gioco_id) !== 'publish') {
-            return new WP_Error('game_unavailable', 'Il gioco non è disponibile.', array('status' => 404));
+            return new WP_Error('game_unavailable', __('Il gioco non è disponibile.', 'innerplay-inviti-manager'), array('status' => 404));
         }
         $email = (string) ($invite->invited_email ?? '');
         $bound_user_id = intval($invite->invited_user_id ?? 0);
@@ -77,13 +77,13 @@ function gim_get_invite_registration_context($kind, $token) {
         $session = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}scrivania_sessioni WHERE id = %d", intval($invite->sessione_id)));
         $settings = $session ? json_decode((string) ($session->impostazioni ?? '{}'), true) : array();
         if (!$session || !empty($settings['archived'])) {
-            return new WP_Error('session_unavailable', 'La sessione Scrivania non è disponibile.', array('status' => 403));
+            return new WP_Error('session_unavailable', __('La sessione Scrivania non è disponibile.', 'innerplay-inviti-manager'), array('status' => 403));
         }
         $email = (string) ($invite->invitato_email ?? '');
         $bound_user_id = intval($invite->invitato_user_id ?? 0);
         $url = add_query_arg('token', $token, home_url('/invito-scrivania/'));
     }
-    if (!is_email($email)) return new WP_Error('invalid_recipient', 'L’invito non ha un destinatario valido.', array('status' => 403));
+    if (!is_email($email)) return new WP_Error('invalid_recipient', __('L’invito non ha un destinatario valido.', 'innerplay-inviti-manager'), array('status' => 403));
     return array('kind' => $kind, 'token' => $token, 'email' => $email, 'bound_user_id' => $bound_user_id, 'invite' => $invite, 'url' => $url);
 }
 
@@ -110,28 +110,28 @@ function gim_send_invited_welcome_email($user_id, $context) {
 
 /** Crea esclusivamente un nuovo account invitato. Non modifica account esistenti. */
 function gim_register_invited_user($kind, $token, $input) {
-    if (is_user_logged_in()) return new WP_Error('already_logged_in', 'Hai già effettuato l’accesso.', array('status' => 403));
+    if (is_user_logged_in()) return new WP_Error('already_logged_in', __('Hai già effettuato l’accesso.', 'innerplay-inviti-manager'), array('status' => 403));
     $nonce = isset($input['gim_invite_nonce']) && is_string($input['gim_invite_nonce']) ? wp_unslash($input['gim_invite_nonce']) : '';
     if (!wp_verify_nonce($nonce, gim_invite_registration_nonce_action($kind, $token))) {
-        return new WP_Error('invalid_nonce', 'Il modulo è scaduto. Ricarica la pagina e riprova.', array('status' => 403));
+        return new WP_Error('invalid_nonce', __('Il modulo è scaduto. Ricarica la pagina e riprova.', 'innerplay-inviti-manager'), array('status' => 403));
     }
     $context = gim_get_invite_registration_context($kind, $token);
     if (is_wp_error($context)) return $context;
     if ($kind === 'scrivania' && empty($context['invite']->verified_at)) {
-        return new WP_Error('invite_not_verified', 'Conferma prima il tuo invito.', array('status' => 403));
+        return new WP_Error('invite_not_verified', __('Conferma prima il tuo invito.', 'innerplay-inviti-manager'), array('status' => 403));
     }
     if ($context['bound_user_id'] > 0 || email_exists($context['email'])) {
-        return new WP_Error('account_exists', 'Questo invito è associato a un account esistente. Accedi per continuare.', array('status' => 409));
+        return new WP_Error('account_exists', __('Questo invito è associato a un account esistente. Accedi per continuare.', 'innerplay-inviti-manager'), array('status' => 409));
     }
     $username = isset($input['user_login']) && is_string($input['user_login']) ? trim(wp_unslash($input['user_login'])) : '';
     // Le password non vanno passate a sanitize_text_field: altererebbe i caratteri scelti.
     $password = isset($input['user_pass']) && is_string($input['user_pass']) ? wp_unslash($input['user_pass']) : '';
     if ($username === '' || strlen($username) > 60 || !validate_username($username)) {
-        return new WP_Error('invalid_username', 'Inserisci un nome utente valido, di massimo 60 caratteri.', array('status' => 400));
+        return new WP_Error('invalid_username', __('Inserisci un nome utente valido, di massimo 60 caratteri.', 'innerplay-inviti-manager'), array('status' => 400));
     }
-    if (username_exists($username)) return new WP_Error('username_exists', 'Questo nome utente è già utilizzato. Scegline un altro.', array('status' => 409));
+    if (username_exists($username)) return new WP_Error('username_exists', __('Questo nome utente è già utilizzato. Scegline un altro.', 'innerplay-inviti-manager'), array('status' => 409));
     if (strlen($password) < 8 || strlen($password) > 4096) {
-        return new WP_Error('invalid_password', 'Scegli una password di almeno 8 caratteri.', array('status' => 400));
+        return new WP_Error('invalid_password', __('Scegli una password di almeno 8 caratteri.', 'innerplay-inviti-manager'), array('status' => 400));
     }
     gim_register_invited_role();
     $user_id = wp_insert_user(array(
@@ -158,7 +158,7 @@ function gim_render_invite_error($error) {
     $data = $error->get_error_data();
     status_header(is_array($data) && !empty($data['status']) ? intval($data['status']) : 403);
     get_header();
-    echo '<main class="site-main"><div style="max-width:700px;margin:40px auto;padding:24px"><h1>Accesso all’invito</h1><p>' . esc_html($error->get_error_message()) . '</p></div></main>';
+    echo ('<main class="site-main"><div style="max-width:700px;margin:40px auto;padding:24px"><h1>' . esc_html__('Accesso all’invito', 'innerplay-inviti-manager') . '</h1><p>') . esc_html($error->get_error_message()) . '</p></div></main>';
     get_footer();
     exit;
 }
@@ -193,24 +193,24 @@ function gim_require_invited_account($kind, $token) {
     ?>
     <main class="site-main gim-invite-account">
         <section class="gim-invite-account-card" aria-labelledby="gim-invite-title">
-            <p class="gim-invite-eyebrow">Hai ricevuto un invito</p>
-            <h1 id="gim-invite-title"><?php echo $has_account ? 'Accedi per partecipare' : 'Crea il tuo account per partecipare'; ?></h1>
-            <p><?php echo $kind === 'game' ? 'Accedi alla partita a cui sei stato invitato.' : 'Accedi alla sessione Scrivania a cui sei stato invitato.'; ?> <!-- Non serve scegliere un piano di abbonamento. --></p>
+            <p class="gim-invite-eyebrow"><?php echo esc_html__('Hai ricevuto un invito', 'innerplay-inviti-manager'); ?></p>
+            <h1 id="gim-invite-title"><?php echo $has_account ? esc_html__('Accedi per partecipare', 'innerplay-inviti-manager') : esc_html__('Crea il tuo account per partecipare', 'innerplay-inviti-manager'); ?></h1>
+            <p><?php echo $kind === 'game' ? esc_html__('Accedi alla partita a cui sei stato invitato.', 'innerplay-inviti-manager') : esc_html__('Accedi alla sessione Scrivania a cui sei stato invitato.', 'innerplay-inviti-manager'); ?> <!-- Non serve scegliere un piano di abbonamento. --></p>
             <?php if ($error): ?><p class="gim-invite-account-error" role="alert"><?php echo esc_html($error->get_error_message()); ?></p><?php endif; ?>
             <?php if ($has_account): ?>
-                <p>Usa l’account associato all’invito.</p>
+                <p><?php echo esc_html__('Usa l’account associato all’invito.', 'innerplay-inviti-manager'); ?></p>
                 <?php wp_login_form(array('redirect' => $context['url'])); ?>
-                <p><a href="<?php echo esc_url(wp_lostpassword_url($context['url'])); ?>">Hai dimenticato la password?</a></p>
+                <p><a href="<?php echo esc_url(wp_lostpassword_url($context['url'])); ?>"><?php echo esc_html__('Hai dimenticato la password?', 'innerplay-inviti-manager'); ?></a></p>
             <?php else: ?>
                 <form method="post" action="<?php echo esc_url($context['url']); ?>">
                     <?php wp_nonce_field(gim_invite_registration_nonce_action($kind, $token), 'gim_invite_nonce'); ?>
                     <input type="hidden" name="gim_invite_register" value="1">
-                    <p><label for="gim-user-login">Nome utente</label><input id="gim-user-login" name="user_login" type="text" maxlength="60" autocomplete="username" required value="<?php echo esc_attr(isset($_POST['user_login']) && is_string($_POST['user_login']) ? wp_unslash($_POST['user_login']) : ''); ?>"></p>
-                    <p><label for="gim-invited-email">Email dell’invito</label><input id="gim-invited-email" type="email" value="<?php echo esc_attr($context['email']); ?>" readonly aria-describedby="gim-email-note"></p>
-                    <p id="gim-email-note" class="gim-invite-help">L’account verrà creato con l’indirizzo email a cui è stato inviato questo invito.</p>
-                    <p><label for="gim-user-pass">Scegli una password</label><input id="gim-user-pass" name="user_pass" type="password" minlength="8" autocomplete="new-password" aria-describedby="gim-password-note" required></p>
-                    <p id="gim-password-note" class="gim-invite-help">Almeno 8 caratteri.</p>
-                    <button type="submit">Crea account e continua</button>
+                    <p><label for="gim-user-login"><?php echo esc_html__('Nome utente', 'innerplay-inviti-manager'); ?></label><input id="gim-user-login" name="user_login" type="text" maxlength="60" autocomplete="username" required value="<?php echo esc_attr(isset($_POST['user_login']) && is_string($_POST['user_login']) ? wp_unslash($_POST['user_login']) : ''); ?>"></p>
+                    <p><label for="gim-invited-email"><?php echo esc_html__('Email dell’invito', 'innerplay-inviti-manager'); ?></label><input id="gim-invited-email" type="email" value="<?php echo esc_attr($context['email']); ?>" readonly aria-describedby="gim-email-note"></p>
+                    <p id="gim-email-note" class="gim-invite-help"><?php echo esc_html__('L’account verrà creato con l’indirizzo email a cui è stato inviato questo invito.', 'innerplay-inviti-manager'); ?></p>
+                    <p><label for="gim-user-pass"><?php echo esc_html__('Scegli una password', 'innerplay-inviti-manager'); ?></label><input id="gim-user-pass" name="user_pass" type="password" minlength="8" autocomplete="new-password" aria-describedby="gim-password-note" required></p>
+                    <p id="gim-password-note" class="gim-invite-help"><?php echo esc_html__('Almeno 8 caratteri.', 'innerplay-inviti-manager'); ?></p>
+                    <button type="submit"><?php echo esc_html__('Crea account e continua', 'innerplay-inviti-manager'); ?></button>
                 </form>
             <?php endif; ?>
         </section>

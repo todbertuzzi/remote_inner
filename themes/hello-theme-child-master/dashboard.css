@@ -271,6 +271,7 @@ body.invite-dialog-open { overflow: hidden; }
 .dashboard-modal .invite-contact-options label { display: flex; gap: 10px; align-items: center; min-height: 62px; padding: 9px 10px; border: 1px solid #e3e9ef; border-radius: 10px; cursor: pointer; }
 .dashboard-modal .invite-contact-options label:hover { background: #f6f9fb; }
 .dashboard-modal .invite-contact-options label:has(input:checked) { background: #eaf6f7; border-color: #087e91; }
+.dashboard-modal .invite-contact-options label:has(input:disabled:not(:checked)) { opacity: .55; cursor: not-allowed; }
 .dashboard-modal .invite-contact-options input { flex-shrink: 0; width: 17px; height: 17px; margin: 0; accent-color: #087e91; }
 .dashboard-modal .invite-contact-copy { display: grid; gap: 2px; min-width: 0; }
 .dashboard-modal .invite-contact-copy strong { font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }

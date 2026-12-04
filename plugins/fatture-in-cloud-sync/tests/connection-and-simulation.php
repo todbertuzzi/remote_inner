@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/connection-and-simulation.php */
 define('ABSPATH', __DIR__ . '/');
 define('HOUR_IN_SECONDS', 3600);
@@ -9,8 +10,18 @@ class WP_Error {
 }
 class InvalidNonce extends RuntimeException {}
 function add_action($hook, $callback, ...$args) { $GLOBALS['hooks'][$hook][] = $callback; }
-function add_filter($hook, $callback, ...$args) { $GLOBALS['filters'][$hook][] = $callback; }
-function apply_filters($hook, $value, ...$args) { return array_key_exists($hook, $GLOBALS['filter_values'] ?? []) ? $GLOBALS['filter_values'][$hook] : $value; }
+function add_filter($hook, $callback, ...$args) {
+    $GLOBALS['filters'][$hook][] = $callback;
+    $GLOBALS['filter_callbacks'][$hook][$args[0] ?? 10][] = [$callback, $args[1] ?? 1];
+}
+function apply_filters($hook, $value, ...$args) {
+    if (array_key_exists($hook, $GLOBALS['filter_values'] ?? [])) return $GLOBALS['filter_values'][$hook];
+    if (!empty($GLOBALS['execute_filters'])) {
+        $callbacks = $GLOBALS['filter_callbacks'][$hook] ?? []; ksort($callbacks);
+        foreach ($callbacks as $group) foreach ($group as [$callback, $accepted]) $value = $callback(...array_slice([$value, ...$args], 0, $accepted));
+    }
+    return $value;
+}
 function current_user_can($cap) { return $cap === 'manage_options' && $GLOBALS['admin']; }
 function get_option($name, $default = []) { return $name === 'pmpro_fic_sync_options' ? $GLOBALS['options'] : ($GLOBALS['settings_store'][$name] ?? $default); }
 function get_transient($key) {
@@ -51,6 +62,11 @@ function wp_remote_get($url, $args) {
     return array_shift($GLOBALS['responses']);
 }
 function wp_remote_post($url, $args) {
+    if ($url === 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number') {
+        $GLOBALS['vies_requests'][] = [$url, $args];
+        if (empty($GLOBALS['vies_responses'])) throw new RuntimeException('Unexpected VIES request');
+        return array_shift($GLOBALS['vies_responses']);
+    }
     if (empty($GLOBALS['allow_document_test'])) throw new RuntimeException('Remote write forbidden');
     $GLOBALS['post_requests'][] = [$url, $args];
     if (isset($GLOBALS['on_fic_request'])) ($GLOBALS['on_fic_request'])($url, $args, 'POST');
@@ -137,7 +153,7 @@ valid_responses();
 $result = $plugin->test_connection();
 check($result['company_id'] === 123 && count($result['vats']) === 2, 'Reads company and excludes disabled VAT');
 check($requests[0][0] === 'https://api-v2.fattureincloud.it/user/companies', 'Official company endpoint');
-check($requests[1][0] === 'https://api-v2.fattureincloud.it/c/123/info/vat_types', 'Official VAT endpoint');
+check($requests[1][0] === 'https://api-v2.fattureincloud.it/c/123/info/vat_types?fieldset=detailed', 'Official VAT endpoint requests fiscal nature in detailed fieldset');
 check($requests[0][1]['redirection'] === 0, 'No credential forwarding on redirects');
 check($requests[0][1]['headers']['Authorization'] === 'Bearer test-secret-not-for-html', 'Bearer authentication');
 check(!str_contains(json_encode($cache), 'test-secret-not-for-html'), 'No token stored in results cache');
@@ -218,7 +234,7 @@ reset_fixture();
 $admin = false;
 error_is($plugin->test_connection(), 'forbidden');
 error_is($plugin->simulate_invoice('122'), 'forbidden');
-check($plugin->sanitize_options(['company_id' => 999]) === $options, 'Non-admin cannot save credentials');
+check($plugin->sanitize_options(['company_id' => 999]) === $options + ['eu_enabled'=>'0','seller_vat'=>'','eu_vat_id'=>'','numbering'=>'test'], 'Non-admin cannot save credentials');
 check(render_page() === '' && !$requests, 'Non-admin sees no configuration and makes no requests');
 $admin = true;
 $_SERVER['REQUEST_METHOD'] = 'POST';

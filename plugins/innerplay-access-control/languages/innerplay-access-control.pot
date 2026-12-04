@@ -1,0 +1,57 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: innerplay-access-control\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: innerplay-access-control\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: innerplay-access-control.php:480
+msgid "Accesso incluso nel tuo piano"
+msgstr ""
+
+#: innerplay-access-control.php:365
+msgid "Accesso riservato"
+msgstr ""
+
+#: innerplay-access-control.php:265
+msgid "Anteprima non disponibile per questo utente o per il piano attivo."
+msgstr ""
+
+#: innerplay-access-control.php:256
+msgid "Anteprima riservata all’amministratore che l’ha aperta."
+msgstr ""
+
+#: innerplay-access-control.php:232 innerplay-access-control.php:427
+msgid "Autenticazione richiesta."
+msgstr ""
+
+#: innerplay-access-control.php:427
+msgid "Corso non disponibile per il piano attivo."
+msgstr ""
+
+#: innerplay-access-control.php:362
+#, php-format
+msgid "Il tuo piano non consente di accedere a questo contenuto. <a href=\"%s\">Consulta i piani disponibili</a>."
+msgstr ""
+
+#: innerplay-access-control.php:479
+msgid "Incluso nel tuo piano"
+msgstr ""
+
+#: innerplay-access-control.php:246
+msgid "La sessione appartiene a un altro gioco."
+msgstr ""
+
+#: innerplay-access-control.php:237
+msgid "Sessione non più disponibile."
+msgstr ""
+
+#: innerplay-access-control.php:228
+msgid "Sessione non trovata."
+msgstr ""
+
+#: innerplay-access-control.php:241
+msgid "Sessione scaduta."
+msgstr ""
+
+#: innerplay-access-control.php:282
+msgid "Utente non autorizzato per questa sessione."
+msgstr ""
+

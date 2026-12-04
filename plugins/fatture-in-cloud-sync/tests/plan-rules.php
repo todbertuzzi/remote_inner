@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/plan-rules.php. No external APIs or documents. */
 define('PMPRO_FIC_AUTOMATION_BOOTSTRAP', true);
 require __DIR__ . '/automation.php';

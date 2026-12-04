@@ -1,0 +1,871 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: hello-elementor-child\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: hello-elementor-child\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: page-invito-scrivania.php:103
+#, php-format
+msgid "%1$s alle %2$s"
+msgstr ""
+
+#: page-gestione-inviti.php:101
+msgid "(ID"
+msgstr ""
+
+#: page-dashboard-utente.php:326 page-dashboard-utente.php:355
+msgid "0 selezionati"
+msgstr ""
+
+#: menu-utente.php:45 page-gestione-inviti.php:108
+msgid "Accedi"
+msgstr ""
+
+#: tool-scrivania.php:23
+msgid "Accedi con l'account corretto per continuare e riaprire questa sessione."
+msgstr ""
+
+#: page-gestione-inviti.php:36 tool-scrivania.php:47 tool-scrivania.php:111 page-dashboard-utente.php:50
+msgid "Accesso riservato"
+msgstr ""
+
+#: languages/frontend-js.php:7
+msgid "Accettato"
+msgstr ""
+
+#: page-invito-scrivania.php:161 page-invito-scrivania.php:233
+msgid "Account errato"
+msgstr ""
+
+#: page-dashboard-utente.php:269
+msgid "Aggiorna elenco"
+msgstr ""
+
+#: page-dashboard-utente.php:242
+msgid "Aggiungi Contatto"
+msgstr ""
+
+#: page-dashboard-utente.php:246
+msgid "Aggiungi contatto"
+msgstr ""
+
+#: languages/frontend-js.php:8 page-dashboard-utente.php:340 page-dashboard-utente.php:414
+msgid "Annulla"
+msgstr ""
+
+#: page-dashboard-utente.php:184
+msgid "Anteprima"
+msgstr ""
+
+#: languages/frontend-js.php:9 page-dashboard-utente.php:386
+msgid "Anteprima "
+msgstr ""
+
+#: single-gioco.php:114
+msgid "Anteprima amministratore"
+msgstr ""
+
+#: single-gioco.php:114
+msgid "Anteprima del gioco"
+msgstr ""
+
+#: single-gioco.php:43
+msgid "Anteprima non disponibile: aggiorna il plugin Inviti Manager."
+msgstr ""
+
+#: page-dashboard-utente.php:182
+msgid "Anteprima: "
+msgstr ""
+
+#: page-dashboard-utente.php:266
+msgid "Apri la sessione"
+msgstr ""
+
+#: languages/frontend-js.php:10
+msgid "Apri la tua sessione"
+msgstr ""
+
+#: languages/frontend-js.php:11
+msgid "Apri rubrica"
+msgstr ""
+
+#: page-gestione-inviti.php:62
+msgid "Azione"
+msgstr ""
+
+#: languages/frontend-js.php:12
+msgid "Azioni"
+msgstr ""
+
+#: page-dashboard-utente.php:292
+msgid "Cambia Piano"
+msgstr ""
+
+#: page-dashboard-utente.php:252
+msgid "Caricamento contatti..."
+msgstr ""
+
+#: languages/frontend-js.php:13 page-dashboard-utente.php:329 page-dashboard-utente.php:359
+msgid "Caricamento contatti…"
+msgstr ""
+
+#: tool-scrivania.php:317
+msgid "Caricamento della scrivania collaborativa..."
+msgstr ""
+
+#: languages/frontend-js.php:14 page-dashboard-utente.php:275
+msgid "Caricamento inviti..."
+msgstr ""
+
+#: page-dashboard-utente.php:328 page-dashboard-utente.php:358
+msgid "Cerca nome o email"
+msgstr ""
+
+#: languages/frontend-js.php:15
+msgid "Chiudi"
+msgstr ""
+
+#: page-dashboard-utente.php:321 page-dashboard-utente.php:350
+msgid "Chiudi la finestra"
+msgstr ""
+
+#: menu-utente.php:33
+msgid "Ciao,"
+msgstr ""
+
+#: languages/frontend-js.php:16
+msgid "Compila nome ed email."
+msgstr ""
+
+#: page-invito-scrivania.php:210
+msgid "Conferma la tua email"
+msgstr ""
+
+#: page-invito-scrivania.php:216
+msgid "Confermo"
+msgstr ""
+
+#: page-dashboard-utente.php:329 page-dashboard-utente.php:359
+msgid "Contatti da invitare"
+msgstr ""
+
+#: languages/frontend-js.php:17
+msgid "Contatto non valido."
+msgstr ""
+
+#: page-dashboard-utente.php:234
+msgid "Contenuti Extra (solo Gold)"
+msgstr ""
+
+#: languages/frontend-js.php:18
+msgid "Controlla i destinatari in Gestisci inviti. Per gli inviti presenti puoi reinviare l’email."
+msgstr ""
+
+#: single-gioco.php:67 page-gioca.php:29
+msgid "Controllo accessi non disponibile."
+msgstr ""
+
+#: languages/frontend-js.php:19
+msgid "Copia e condividi questo link con la persona invitata per consentirle di accedere alla partita"
+msgstr ""
+
+#: languages/frontend-js.php:20
+msgid "Copia il tuo link"
+msgstr ""
+
+#: languages/frontend-js.php:21
+msgid "Copia link invito"
+msgstr ""
+
+#: languages/frontend-js.php:22
+msgid "Copia questo link:"
+msgstr ""
+
+#: page-dashboard-utente.php:203
+msgid "Corsi disponibili"
+msgstr ""
+
+#: tool-scrivania.php:274
+msgid "Cosa fare:"
+msgstr ""
+
+#: languages/frontend-js.php:23
+msgid "Creato: "
+msgstr ""
+
+#: tool-scrivania.php:262
+msgid "Creatore:"
+msgstr ""
+
+#: menu-utente.php:35
+msgid "Dashboard"
+msgstr ""
+
+#: page-dashboard-utente.php:397
+msgid "Data"
+msgstr ""
+
+#: page-dashboard-utente.php:282
+msgid "Dettagli Attuali"
+msgstr ""
+
+#: tool-scrivania.php:22
+msgid "Devi effettuare l'accesso per utilizzare questo strumento"
+msgstr ""
+
+#: page-dashboard-utente.php:297
+msgid "Disdici Abbonamento"
+msgstr ""
+
+#: languages/frontend-js.php:24
+msgid "Editor"
+msgstr ""
+
+#: languages/frontend-js.php:25
+msgid "Eliminazione in corso..."
+msgstr ""
+
+#: languages/frontend-js.php:26 page-dashboard-utente.php:245
+msgid "Email"
+msgstr ""
+
+#: languages/frontend-js.php:27
+msgid "Email inviata."
+msgstr ""
+
+#: page-invito-scrivania.php:212
+msgid "Email invitata:"
+msgstr ""
+
+#: languages/frontend-js.php:28
+msgid "Errore di rete durante il caricamento."
+msgstr ""
+
+#: languages/frontend-js.php:29
+msgid "Errore di rete durante il salvataggio."
+msgstr ""
+
+#: languages/frontend-js.php:30
+msgid "Errore di rete durante il salvataggio. Riprova."
+msgstr ""
+
+#: languages/frontend-js.php:31
+msgid "Errore di rete durante l'eliminazione. Riprova."
+msgstr ""
+
+#: languages/frontend-js.php:32
+msgid "Errore di rete durante l'invio."
+msgstr ""
+
+#: languages/frontend-js.php:33
+msgid "Errore di rete durante la revoca."
+msgstr ""
+
+#: languages/frontend-js.php:34
+msgid "Errore durante l'invio."
+msgstr ""
+
+#: languages/frontend-js.php:35
+msgid "Errore durante la revoca."
+msgstr ""
+
+#: languages/frontend-js.php:36
+msgid "Errore nel caricamento contatti. Riprova."
+msgstr ""
+
+#: languages/frontend-js.php:37
+msgid "Errore nel caricamento inviti."
+msgstr ""
+
+#: languages/frontend-js.php:38
+msgid "Errore nel salvataggio del ruolo."
+msgstr ""
+
+#: menu-utente.php:39
+msgid "Esci"
+msgstr ""
+
+#: page-gioca.php:38
+msgid "Esci e accedi con l’account invitato"
+msgstr ""
+
+#: tool-scrivania.php:281
+msgid "Esci e accedi con un altro account"
+msgstr ""
+
+#: page-invito-scrivania.php:163 page-invito-scrivania.php:235
+msgid "Esci e continua"
+msgstr ""
+
+#: page-dashboard-utente.php:27 page-dashboard-utente.php:146 page-dashboard-utente.php:153
+msgid "Gestione Abbonamento"
+msgstr ""
+
+#: page-dashboard-utente.php:258
+msgid "Gestione Inviti (Scrivania)"
+msgstr ""
+
+#: languages/frontend-js.php:39
+msgid "Gestisci inviti →"
+msgstr ""
+
+#: page-dashboard-utente.php:319
+msgid "Giochi"
+msgstr ""
+
+#: page-dashboard-utente.php:166
+msgid "Giochi disponibili"
+msgstr ""
+
+#: page-dashboard-utente.php:413
+msgid "Gli invitati riceveranno un link personale."
+msgstr ""
+
+#: languages/frontend-js.php:40
+msgid "Hai raggiunto il limite di 8 invitati. Deseleziona un contatto per sceglierne un altro."
+msgstr ""
+
+#: tool-scrivania.php:264
+msgid "Host:"
+msgstr ""
+
+#: menu-utente.php:37
+msgid "I miei inviti"
+msgstr ""
+
+#: page-gestione-inviti.php:49
+msgid "I miei inviti (Scrivania)"
+msgstr ""
+
+#: tool-scrivania.php:262
+msgid "ID"
+msgstr ""
+
+#: page-dashboard-utente.php:339
+msgid "Il contatto riceverà il link via email."
+msgstr ""
+
+#: single-gioco.php:29
+msgid "Il gioco Unity apparirà qui nella pagina pubblicata. Modifica testi, immagini e istruzioni nell’area sopra."
+msgstr ""
+
+#: languages/frontend-js.php:41
+msgid "Il link di accesso non è disponibile. Recuperalo dalla gestione inviti."
+msgstr ""
+
+#: page-dashboard-utente.php:28
+msgid "Il sistema abbonamenti non risulta disponibile in questo momento."
+msgstr ""
+
+#: tool-scrivania.php:102
+msgid "Il token specificato non corrisponde a nessuna sessione."
+msgstr ""
+
+#: languages/frontend-js.php:42
+msgid "Il tuo link è riservato a te. Ogni partecipante accede dal proprio invito personale."
+msgstr ""
+
+#: languages/frontend-js.php:43
+msgid "Impossibile caricare i contatti."
+msgstr ""
+
+#: languages/frontend-js.php:44
+msgid "Impossibile caricare."
+msgstr ""
+
+#: languages/frontend-js.php:45
+msgid "Impossibile creare l’invito. Ricarica la pagina e riprova."
+msgstr ""
+
+#: languages/frontend-js.php:46
+msgid "In attesa"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:47
+msgid "Invia inviti ({count})"
+msgstr ""
+
+#: languages/frontend-js.php:48 page-dashboard-utente.php:341 page-dashboard-utente.php:415
+msgid "Invia invito"
+msgstr ""
+
+#: languages/frontend-js.php:49
+msgid "Invio email in corso..."
+msgstr ""
+
+#: languages/frontend-js.php:50
+msgid "Invio in corso…"
+msgstr ""
+
+#: page-dashboard-utente.php:193
+msgid "Invita"
+msgstr ""
+
+#: page-dashboard-utente.php:229 page-dashboard-utente.php:268
+msgid "Invita al Tool"
+msgstr ""
+
+#: languages/frontend-js.php:51 page-dashboard-utente.php:319
+msgid "Invita al gioco"
+msgstr ""
+
+#: languages/frontend-js.php:52 page-dashboard-utente.php:348
+msgid "Invita alla Scrivania"
+msgstr ""
+
+#: page-gestione-inviti.php:61
+msgid "Invitato da"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:53
+msgid "Inviti inviati via email: {count}"
+msgstr ""
+
+#: languages/frontend-js.php:54
+msgid "Invito"
+msgstr ""
+
+#: languages/frontend-js.php:55
+msgid "Invito creato"
+msgstr ""
+
+#: page-invito-scrivania.php:146
+msgid "Invito già utilizzato"
+msgstr ""
+
+#: page-invito-scrivania.php:110
+msgid "Invito non ancora attivo"
+msgstr ""
+
+#: languages/frontend-js.php:56
+msgid "Invito revocato."
+msgstr ""
+
+#: languages/frontend-js.php:57
+msgid "La rubrica è vuota. Aggiungi un contatto per invitarlo."
+msgstr ""
+
+#: languages/frontend-js.php:58
+msgid "Link copiato"
+msgstr ""
+
+#: languages/frontend-js.php:59
+msgid "Link copiato negli appunti."
+msgstr ""
+
+#: tool-scrivania.php:93
+msgid "Link invito"
+msgstr ""
+
+#: page-dashboard-utente.php:309
+msgid "Mazzo 0"
+msgstr ""
+
+#: page-dashboard-utente.php:310
+msgid "Mazzo 1"
+msgstr ""
+
+#: page-dashboard-utente.php:330 page-dashboard-utente.php:360
+msgid "Nessun contatto corrisponde alla ricerca."
+msgstr ""
+
+#: languages/frontend-js.php:60
+msgid "Nessun invito trovato per questa sessione."
+msgstr ""
+
+#: languages/frontend-js.php:61
+msgid "Nessun mazzo disponibile."
+msgstr ""
+
+#: languages/frontend-js.php:62
+msgid "Nessuna sessione"
+msgstr ""
+
+#: tool-scrivania.php:67
+msgid "Nessuna sessione disponibile"
+msgstr ""
+
+#: page-dashboard-utente.php:244
+msgid "Nome"
+msgstr ""
+
+#: tool-scrivania.php:259
+msgid "Non autorizzato"
+msgstr ""
+
+#: page-dashboard-utente.php:223
+msgid "Non ci sono corsi disponibili."
+msgstr ""
+
+#: page-dashboard-utente.php:200
+msgid "Non ci sono giochi disponibili."
+msgstr ""
+
+#: tool-scrivania.php:67
+msgid "Non hai sessioni attive e non hai specificato un token di invito."
+msgstr ""
+
+#: tool-scrivania.php:271
+msgid "Non risulti tra gli <strong>invitati</strong> (oppure l’invito è stato revocato)."
+msgstr ""
+
+#: tool-scrivania.php:260
+msgid "Non sei autorizzato a partecipare a questa sessione."
+msgstr ""
+
+#: languages/frontend-js.php:63
+msgid "Non è stato possibile verificare l’esito. La richiesta potrebbe essere stata completata: verifica prima di inviare di nuovo."
+msgstr ""
+
+#: page-dashboard-utente.php:402
+msgid "Ora"
+msgstr ""
+
+#: page-dashboard-utente.php:310
+msgid "Orizzontale 4/3"
+msgstr ""
+
+#: languages/frontend-js.php:64
+msgid "Osservatore"
+msgstr ""
+
+#: page-dashboard-utente.php:326
+msgid "Partecipante"
+msgstr ""
+
+#: page-dashboard-utente.php:355
+msgid "Partecipanti"
+msgstr ""
+
+#: languages/frontend-js.php:65
+msgid "Partita creata, ma l’email non è stata inviata."
+msgstr ""
+
+#: tool-scrivania.php:94
+msgid "Per accedere devi usare il link di invito e completare la verifica email."
+msgstr ""
+
+#: tool-scrivania.php:111
+msgid "Per aprire le tue sessioni Scrivania è necessario un piano Professional o Gold."
+msgstr ""
+
+#: page-invito-scrivania.php:211
+msgid "Per continuare devi confermare di avere accesso alla casella email invitata."
+msgstr ""
+
+#: tool-scrivania.php:47
+msgid "Per utilizzare la tua Scrivania è necessario un piano Professional o Gold. Per partecipare come invitato, apri il link del tuo invito."
+msgstr ""
+
+#: single-gioco.php:102
+msgid "Percorso Build Unity non configurato per questo gioco."
+msgstr ""
+
+#: tool-scrivania.php:268
+msgid "Possibili cause:"
+msgstr ""
+
+#: languages/frontend-js.php:66
+msgid "Puoi copiare il link e condividerlo con il destinatario."
+msgstr ""
+
+#: languages/frontend-js.php:67
+msgid "Puoi invitare al massimo 8 utenti alla Scrivania."
+msgstr ""
+
+#: page-gestione-inviti.php:59
+msgid "Quando"
+msgstr ""
+
+#: languages/frontend-js.php:68
+msgid "Quando:"
+msgstr ""
+
+#: page-gestione-inviti.php:37
+msgid "Questa pagina è disponibile solo per utenti che hanno ricevuto un invito attivo."
+msgstr ""
+
+#: page-dashboard-utente.php:51
+msgid "Questa pagina è disponibile solo per utenti con un abbonamento attivo."
+msgstr ""
+
+#: page-invito-scrivania.php:114
+msgid "Questa scrivania non e ancora disponibile."
+msgstr ""
+
+#: page-invito-scrivania.php:112
+msgid "Questa scrivania sara disponibile dal"
+msgstr ""
+
+#: page-invito-scrivania.php:147
+msgid "Questo link invito è stato già utilizzato. Accedi con l’account invitato per entrare nella scrivania."
+msgstr ""
+
+#: tool-scrivania.php:270
+msgid "Questo è un <strong>link di sessione</strong> (usato dal creatore) e stai usando un account diverso dal creatore."
+msgstr ""
+
+#: page-gestione-inviti.php:52
+msgid "Qui trovi gli inviti attivi ricevuti per il Tool Scrivania."
+msgstr ""
+
+#: page-invito-scrivania.php:124 page-gioca.php:7
+msgid "Registrazione invitati non disponibile. Aggiorna il plugin Inviti Manager."
+msgstr ""
+
+#: languages/frontend-js.php:69
+msgid "Reinvia"
+msgstr ""
+
+#: languages/frontend-js.php:70
+msgid "Reinvii: "
+msgstr ""
+
+#: languages/frontend-js.php:71
+msgid "Reinvita"
+msgstr ""
+
+#: languages/frontend-js.php:72
+msgid "Revoca"
+msgstr ""
+
+#: languages/frontend-js.php:73
+msgid "Revoca in corso..."
+msgstr ""
+
+#: languages/frontend-js.php:74
+msgid "Revocato"
+msgstr ""
+
+#: languages/frontend-js.php:75
+msgid "Riprova"
+msgstr ""
+
+#: page-dashboard-utente.php:250
+msgid "Rubrica"
+msgstr ""
+
+#: page-gestione-inviti.php:60 languages/frontend-js.php:76
+msgid "Ruolo"
+msgstr ""
+
+#: languages/frontend-js.php:77
+msgid "Ruolo aggiornato."
+msgstr ""
+
+#: languages/frontend-js.php:78
+msgid "Salvataggio in corso..."
+msgstr ""
+
+#: languages/frontend-js.php:79
+msgid "Salvataggio ruolo..."
+msgstr ""
+
+#: page-dashboard-utente.php:349
+msgid "Scegli chi partecipa e prepara la sessione."
+msgstr ""
+
+#: page-dashboard-utente.php:365
+msgid "Scegli il mazzo"
+msgstr ""
+
+#: languages/frontend-js.php:80
+msgid "Scegli un orario valido."
+msgstr ""
+
+#: languages/frontend-js.php:81
+msgid "Scegli una data valida."
+msgstr ""
+
+#: tool-scrivania.php:276
+msgid "Se hai ricevuto un invito via email, apri il link <strong>/invito-scrivania/?token=...</strong> (quello dell’invito), non questo."
+msgstr ""
+
+#: tool-scrivania.php:277
+#, php-format
+msgid "Se sei il creatore della sessione, prova ad aprire <a href=\"%s\">Tool Scrivania</a> senza token."
+msgstr ""
+
+#: tool-scrivania.php:261 page-dashboard-utente.php:149
+msgid "Sei loggato come:"
+msgstr ""
+
+#: page-invito-scrivania.php:162 page-invito-scrivania.php:234
+msgid "Sei loggato con un account diverso da quello invitato. Per continuare devi uscire e accedere con l’email invitata."
+msgstr ""
+
+#: languages/frontend-js.php:82
+msgid "Seleziona almeno un contatto."
+msgstr ""
+
+#: page-dashboard-utente.php:356
+msgid "Seleziona fino a 8 invitati. Tu non sei incluso nel conteggio."
+msgstr ""
+
+#: page-dashboard-utente.php:327
+msgid "Seleziona un contatto dalla rubrica."
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:83
+msgid "Selezionati: {count}"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:84
+msgid "Selezionati: {count} / {max}"
+msgstr ""
+
+#: page-invito-scrivania.php:124 page-gioca.php:7
+msgid "Servizio non disponibile"
+msgstr ""
+
+#: page-gestione-inviti.php:58
+msgid "Sessione"
+msgstr ""
+
+#: languages/frontend-js.php:85
+msgid "Sessione "
+msgstr ""
+
+#: page-gestione-inviti.php:68
+msgid "Sessione #"
+msgstr ""
+
+#: page-gestione-inviti.php:89
+msgid "Sessione ID"
+msgstr ""
+
+#: languages/frontend-js.php:86
+msgid "Sessione creata, ma alcuni inviti non sono stati inviati."
+msgstr ""
+
+#: page-invito-scrivania.php:182 page-invito-scrivania.php:297 single-gioco.php:61 page-gioca.php:21
+msgid "Sessione non trovata"
+msgstr ""
+
+#: languages/frontend-js.php:87
+msgid "Sessione pronta"
+msgstr ""
+
+#: tool-scrivania.php:262 page-dashboard-utente.php:262
+msgid "Sessione:"
+msgstr ""
+
+#: languages/frontend-js.php:88
+msgid "Stato"
+msgstr ""
+
+#: page-dashboard-utente.php:287
+msgid "Storico Fatture"
+msgstr ""
+
+#: tool-scrivania.php:102
+msgid "Token non valido"
+msgstr ""
+
+#: page-dashboard-utente.php:227
+msgid "Tool Scrivania"
+msgstr ""
+
+#: page-dashboard-utente.php:348
+msgid "Tool carte"
+msgstr ""
+
+#: single-gioco.php:115
+msgid "Torna alla dashboard"
+msgstr ""
+
+#: page-invito-scrivania.php:116
+msgid "Torna su questa pagina all'orario previsto per accedere."
+msgstr ""
+
+#: languages/frontend-js.php:89
+msgid "Ultimo invio: "
+msgstr ""
+
+#: languages/frontend-js.php:90
+msgid "User ID: "
+msgstr ""
+
+#: page-dashboard-utente.php:236
+msgid "Vai ai contenuti extra"
+msgstr ""
+
+#: page-dashboard-utente.php:52
+msgid "Vai ai piani di abbonamento"
+msgstr ""
+
+#: page-dashboard-utente.php:216
+msgid "Vai al corso"
+msgstr ""
+
+#: page-dashboard-utente.php:228
+msgid "Vai alla Scrivania"
+msgstr ""
+
+#: page-dashboard-utente.php:293
+msgid "Vai alla pagina cambio piano"
+msgstr ""
+
+#: page-dashboard-utente.php:298
+msgid "Vai alla pagina disdetta"
+msgstr ""
+
+#: tool-scrivania.php:95
+msgid "Vai alla pagina invito"
+msgstr ""
+
+#: languages/frontend-js.php:91
+msgid "Verificato"
+msgstr ""
+
+#: page-dashboard-utente.php:309
+msgid "Verticale"
+msgstr ""
+
+#. Keep named placeholders such as {name} and {count} unchanged.
+#: languages/frontend-js.php:92
+msgid "Vuoi eliminare il contatto {name} dalla rubrica?"
+msgstr ""
+
+#: languages/frontend-js.php:93
+msgid "Vuoi revocare questo invito?"
+msgstr ""
+
+#: tool-scrivania.php:262
+msgid "utente ID"
+msgstr ""
+
+#: single-gioco.php:114
+msgid "· Puoi provare il gioco senza inviare inviti."
+msgstr ""
+
+#: page-dashboard-utente.php:162
+msgid "❌ Disdici Abbonamento"
+msgstr ""
+
+#: page-dashboard-utente.php:160
+msgid "💳 Storico Pagamenti"
+msgstr ""
+
+#: page-dashboard-utente.php:154
+msgid "📄 Attività"
+msgstr ""
+
+#: page-dashboard-utente.php:159
+msgid "📄 Dettagli Abbonamento"
+msgstr ""
+
+#: page-dashboard-utente.php:157
+msgid "📄 Gestione inviti"
+msgstr ""
+
+#: page-dashboard-utente.php:155
+msgid "📄 Rubrica Contatti"
+msgstr ""
+
+#: page-dashboard-utente.php:161
+msgid "🔁 Cambia Piano"
+msgstr ""
+

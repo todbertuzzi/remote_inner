@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/payment-concurrency.php
  * Multiple PHP processes, shared SQLite UNIQUE index. Repeat on WordPress/MySQL before production.
  */

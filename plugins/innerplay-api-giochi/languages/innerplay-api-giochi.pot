@@ -1,0 +1,8 @@
+# Frontend strings only. Source language: Italian.
+msgid ""
+msgstr "Project-Id-Version: innerplay-api-giochi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: innerplay-api-giochi\nX-Generator: Inplayce frontend catalogue builder\n"
+
+#: innerplay-api-giochi.php:77
+msgid "Controllo accessi non disponibile."
+msgstr ""
+

@@ -80,3 +80,17 @@ body.page-template-tool-scrivania #root.scrivania-container {
 .user-menu a:hover {
     background-color: #f7f7f7;
 }
+
+/* Editorial content is separate from the protected Unity player. */
+.single-gioco .game-editorial {
+    margin-bottom: 24px;
+    min-width: 0;
+}
+.single-gioco .game-editorial-placeholder {
+    padding: 32px 20px;
+    border: 2px dashed #cddde8;
+    border-radius: 10px;
+    background: #f0f6fa;
+    color: #183858;
+    text-align: center;
+}

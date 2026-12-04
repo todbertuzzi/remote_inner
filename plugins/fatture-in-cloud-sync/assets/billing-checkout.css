@@ -6,4 +6,9 @@
 .fic-billing-field input, .fic-billing-field select { width: 100%; max-width: 100%; box-sizing: border-box; }
 .fic-billing [hidden] { display: none !important; }
 .fic-billing-help { grid-column: 1 / -1; margin: 0; font-size: .9rem; }
+.fic-billing-assistance { padding: 12px; border-left: 3px solid #926600; background: #fff8e6; }
+.fic-tax-summary { display: inline-block; margin-top: 8px; }
+.fic-tax-summary[hidden] { display: none; }
+[data-fic-eu-quote] { margin-top: 20px; padding: 16px; border: 1px solid #b7d7c4; border-radius: 6px; background: #f3faf6; }
+[data-fic-eu-declaration] { grid-column: 1 / -1; }
 @media (max-width: 600px) { .fic-billing-grid { grid-template-columns: minmax(0, 1fr); } }

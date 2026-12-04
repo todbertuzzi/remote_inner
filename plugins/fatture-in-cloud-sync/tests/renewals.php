@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/renewals.php */
 define('PMPRO_FIC_AUTOMATION_BOOTSTRAP', true);
 require __DIR__ . '/automation.php';
@@ -175,4 +176,25 @@ check(job42()['state']==='blocked' && posts()===0, 'Initial payment with preexis
 $auto=renewal_fixture(); $_GET['fic_section']='rinnovi'; $html=render_page();
 check(strpos($html,'Autorizza la fatturazione dei rinnovi')!==false && strpos($html,'Sospendi fatturazione rinnovi')!==false,'Renewal controls are available in backend');
 check(strpos($html,'fake-sandbox-token')===false && strpos($html,'fake-paypal-secret')===false,'Backend excludes credentials');
+
+// A newly taxed checkout carries its original recurring split through the real renewal worker.
+$auto=renewal_fixture(false);
+$order_meta[42][PMPro_FIC_Billing::META]['tax']=PMPro_FIC_Checkout_Tax::quote((object)['id'=>4,'initial_payment'=>100,'billing_amount'=>200]);
+$result=$auto->dispatch('renewal_enable',['order_id'=>'42','confirm_renewal'=>'1']);
+check(is_array($result),'New fiscal snapshot can authorize renewals');
+renewal_order(); $orders[43]['total']='244.00';
+$auto->on_renewal(new MemberOrder(43));
+$copy=PMPro_FIC_Billing::snapshot(43);
+check($copy['tax']['initial']['gross_cents']===12200 && $copy['tax']['recurring']['gross_cents']===24400,'Renewal capture preserves separate initial and recurring amounts');
+$settings_store[PMPro_FIC_Checkout_Tax::OPTION]='0';
+account_response(); $totals_responses=[response(['amount_net'=>200,'amount_vat'=>44,'amount_gross'=>244,'amount_due'=>244])];
+$post_responses=[document_response(102,244)]; run_renewal($auto);
+check(renewal_job()['state']==='created' && posts()===1,'Disabled new-checkout switch does not interrupt an already authorized taxed renewal');
+$payload=json_decode($created_requests[0][1]['body'],true)['data'];
+check($payload['items_list'][0]['gross_price']==244 && $payload['payments_list'][0]['amount']==244,'Renewal FIC payload matches the captured recurring total');
+$auto->on_renewal(new MemberOrder(43)); run_renewal($auto);
+check(posts()===1,'Taxed renewal still has one document after repeated events');
+renewal_order(44,'RENEWAL000002'); $orders[44]['total']='122.00';
+$auto->on_renewal(new MemberOrder(44)); expected_document(); run_renewal($auto,44);
+check(renewal_job(44)['state']==='blocked' && posts()===1,'Incorrect renewed amount is blocked even when PayPal confirms that smaller payment');
 echo "PASS: $checks renewal/payment checks; HTTP and WordPress simulated; reservation SQL executed on SQLite.\n";

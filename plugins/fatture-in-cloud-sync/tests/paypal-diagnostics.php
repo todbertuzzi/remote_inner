@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Passive HTTP/REST observers with real bounded file writes, no remote calls. */
 define('ABSPATH', __DIR__ . '/');
 class WP_Error {

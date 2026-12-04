@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/innerplay-inviti-manager/tests/game-preview-invites.php */
 define('ARRAY_A', 'ARRAY_A');
 

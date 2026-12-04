@@ -65,12 +65,12 @@ class Scrivania_Ajax {
 
     private static function dashboard_require_nonce() {
         if (!function_exists('scrivania_user_can_create_session') || !scrivania_user_can_create_session()) {
-            wp_send_json_error(array('message' => 'La gestione della Scrivania richiede un piano Professional o Gold.'), 403);
+            wp_send_json_error(array('message' => __('La gestione della Scrivania richiede un piano Professional o Gold.', 'scrivania-collaborativa-api')), 403);
             wp_die();
         }
         $nonce = isset($_POST['nonce']) ? (string) $_POST['nonce'] : '';
         if (empty($nonce) || !wp_verify_nonce($nonce, self::DASHBOARD_INVITES_NONCE_ACTION)) {
-            wp_send_json_error(array('message' => 'Nonce non valido'), 403);
+            wp_send_json_error(array('message' => __('Nonce non valido', 'scrivania-collaborativa-api')), 403);
             wp_die();
         }
     }
@@ -184,8 +184,8 @@ class Scrivania_Ajax {
         }
 
         return array(
-            array('id' => 0, 'label' => 'Mazzo 0 (verticale)'),
-            array('id' => 1, 'label' => 'Mazzo 1 (orizzontale 4/3)'),
+            array('id' => 0, 'label' => __('Mazzo 0 (verticale)', 'scrivania-collaborativa-api')),
+            array('id' => 1, 'label' => __('Mazzo 1 (orizzontale 4/3)', 'scrivania-collaborativa-api')),
         );
     }
 
@@ -244,11 +244,11 @@ class Scrivania_Ajax {
     public static function create_session_for_user($user_id, $deck_id) {
         $user_id = intval($user_id);
         if ($user_id <= 0 || !function_exists('scrivania_user_can_create_session') || !scrivania_user_can_create_session($user_id)) {
-            return new WP_Error('membership_required', 'Il tuo piano non consente di creare sessioni Scrivania.', array('status' => 403));
+            return new WP_Error('membership_required', __('Il tuo piano non consente di creare sessioni Scrivania.', 'scrivania-collaborativa-api'), array('status' => 403));
         }
 
         if (!self::is_valid_deck_id($deck_id)) {
-            return new WP_Error('invalid_deck', 'Il mazzo selezionato non è valido.', array('status' => 400));
+            return new WP_Error('invalid_deck', __('Il mazzo selezionato non è valido.', 'scrivania-collaborativa-api'), array('status' => 400));
         }
 
         $deck_id = self::normalize_deck_id($deck_id);
@@ -264,7 +264,7 @@ class Scrivania_Ajax {
 
         $session_id = self::create_new_session($user_id, $deck_id);
         if ($session_id <= 0) {
-            return new WP_Error('session_create_failed', 'Errore nella creazione della sessione.', array('status' => 500));
+            return new WP_Error('session_create_failed', __('Errore nella creazione della sessione.', 'scrivania-collaborativa-api'), array('status' => 500));
         }
 
         if (!self::user_is_welcome($user_id)) {
@@ -294,7 +294,7 @@ class Scrivania_Ajax {
      */
     public static function dashboard_get_invites() {
         if (!is_user_logged_in()) {
-            wp_send_json_error(array('message' => 'Utente non loggato'), 401);
+            wp_send_json_error(array('message' => __('Utente non loggato', 'scrivania-collaborativa-api')), 401);
             wp_die();
         }
 
@@ -329,7 +329,7 @@ class Scrivania_Ajax {
             $archived = self::parse_session_archived_flag($s['impostazioni'] ?? '');
             $sessions[] = array(
                 'id' => $sid,
-                'name' => isset($s['nome']) ? (string) $s['nome'] : ('Sessione ' . $sid),
+                'name' => isset($s['nome']) ? (string) $s['nome'] : (__('Sessione ', 'scrivania-collaborativa-api') . $sid),
                 'archived' => $archived,
                 'created_at' => $s['creato_il'] ?? null,
                 'updated_at' => $s['modificato_il'] ?? null,
@@ -434,7 +434,7 @@ class Scrivania_Ajax {
 
     public static function dashboard_update_invite_role() {
         if (!is_user_logged_in()) {
-            wp_send_json_error(array('message' => 'Utente non loggato'), 401);
+            wp_send_json_error(array('message' => __('Utente non loggato', 'scrivania-collaborativa-api')), 401);
             wp_die();
         }
         self::dashboard_require_nonce();
@@ -442,7 +442,7 @@ class Scrivania_Ajax {
         $invite_id = isset($_POST['invite_id']) ? intval($_POST['invite_id']) : 0;
         $new_role = isset($_POST['role']) ? sanitize_text_field((string) $_POST['role']) : '';
         if ($invite_id <= 0 || !in_array($new_role, array('viewer', 'editor'), true)) {
-            wp_send_json_error(array('message' => 'Parametri non validi'), 400);
+            wp_send_json_error(array('message' => __('Parametri non validi', 'scrivania-collaborativa-api')), 400);
             wp_die();
         }
 
@@ -453,7 +453,7 @@ class Scrivania_Ajax {
         $cols = $wpdb->get_col("DESC {$table_invites}", 0);
         $cols = is_array($cols) ? $cols : array();
         if (!in_array('role', $cols, true)) {
-            wp_send_json_error(array('message' => 'Schema non supporta la modifica del ruolo'), 500);
+            wp_send_json_error(array('message' => __('Schema non supporta la modifica del ruolo', 'scrivania-collaborativa-api')), 500);
             wp_die();
         }
 
@@ -462,7 +462,7 @@ class Scrivania_Ajax {
             ARRAY_A
         );
         if (!$invite) {
-            wp_send_json_error(array('message' => 'Invito non trovato'), 404);
+            wp_send_json_error(array('message' => __('Invito non trovato', 'scrivania-collaborativa-api')), 404);
             wp_die();
         }
 
@@ -472,7 +472,7 @@ class Scrivania_Ajax {
 
         $session = self::get_owned_session($session_id, $user_id);
         if (!$session) {
-            wp_send_json_error(array('message' => 'Non autorizzato'), 403);
+            wp_send_json_error(array('message' => __('Non autorizzato', 'scrivania-collaborativa-api')), 403);
             wp_die();
         }
 
@@ -496,20 +496,20 @@ class Scrivania_Ajax {
             );
         }
 
-        wp_send_json_success(array('message' => 'Ruolo aggiornato'));
+        wp_send_json_success(array('message' => __('Ruolo aggiornato', 'scrivania-collaborativa-api')));
         wp_die();
     }
 
     public static function dashboard_revoke_invite() {
         if (!is_user_logged_in()) {
-            wp_send_json_error(array('message' => 'Utente non loggato'), 401);
+            wp_send_json_error(array('message' => __('Utente non loggato', 'scrivania-collaborativa-api')), 401);
             wp_die();
         }
         self::dashboard_require_nonce();
 
         $invite_id = isset($_POST['invite_id']) ? intval($_POST['invite_id']) : 0;
         if ($invite_id <= 0) {
-            wp_send_json_error(array('message' => 'Parametri non validi'), 400);
+            wp_send_json_error(array('message' => __('Parametri non validi', 'scrivania-collaborativa-api')), 400);
             wp_die();
         }
 
@@ -522,7 +522,7 @@ class Scrivania_Ajax {
             ARRAY_A
         );
         if (!$invite) {
-            wp_send_json_error(array('message' => 'Invito non trovato'), 404);
+            wp_send_json_error(array('message' => __('Invito non trovato', 'scrivania-collaborativa-api')), 404);
             wp_die();
         }
 
@@ -531,7 +531,7 @@ class Scrivania_Ajax {
 
         $session = self::get_owned_session($session_id, $user_id);
         if (!$session) {
-            wp_send_json_error(array('message' => 'Non autorizzato'), 403);
+            wp_send_json_error(array('message' => __('Non autorizzato', 'scrivania-collaborativa-api')), 403);
             wp_die();
         }
 
@@ -562,7 +562,7 @@ class Scrivania_Ajax {
                 );
             }
 
-            wp_send_json_success(array('message' => 'Invito revocato'));
+            wp_send_json_success(array('message' => __('Invito revocato', 'scrivania-collaborativa-api')));
             wp_die();
         }
 
@@ -600,20 +600,20 @@ class Scrivania_Ajax {
             );
         }
 
-        wp_send_json_success(array('message' => 'Invito revocato'));
+        wp_send_json_success(array('message' => __('Invito revocato', 'scrivania-collaborativa-api')));
         wp_die();
     }
 
     public static function dashboard_resend_invite() {
         if (!is_user_logged_in()) {
-            wp_send_json_error(array('message' => 'Utente non loggato'), 401);
+            wp_send_json_error(array('message' => __('Utente non loggato', 'scrivania-collaborativa-api')), 401);
             wp_die();
         }
         self::dashboard_require_nonce();
 
         $invite_id = isset($_POST['invite_id']) ? intval($_POST['invite_id']) : 0;
         if ($invite_id <= 0) {
-            wp_send_json_error(array('message' => 'Parametri non validi'), 400);
+            wp_send_json_error(array('message' => __('Parametri non validi', 'scrivania-collaborativa-api')), 400);
             wp_die();
         }
 
@@ -636,7 +636,7 @@ class Scrivania_Ajax {
             ARRAY_A
         );
         if (!$invite) {
-            wp_send_json_error(array('message' => 'Invito non trovato'), 404);
+            wp_send_json_error(array('message' => __('Invito non trovato', 'scrivania-collaborativa-api')), 404);
             wp_die();
         }
 
@@ -649,7 +649,7 @@ class Scrivania_Ajax {
 
         $session = self::get_owned_session($session_id, $user_id);
         if (!$session) {
-            wp_send_json_error(array('message' => 'Non autorizzato'), 403);
+            wp_send_json_error(array('message' => __('Non autorizzato', 'scrivania-collaborativa-api')), 403);
             wp_die();
         }
 
@@ -692,7 +692,7 @@ class Scrivania_Ajax {
 
             $ok = $wpdb->insert($table_invites, $insert);
             if ($ok === false) {
-                wp_send_json_error(array('message' => 'Errore DB durante reinvito'), 500);
+                wp_send_json_error(array('message' => __('Errore DB durante reinvito', 'scrivania-collaborativa-api')), 500);
                 wp_die();
             }
             $new_invite_id = intval($wpdb->insert_id);
@@ -728,18 +728,18 @@ class Scrivania_Ajax {
         }
 
         if (empty($email) || empty($token_to_send)) {
-            wp_send_json_error(array('message' => 'Dati invito incompleti'), 500);
+            wp_send_json_error(array('message' => __('Dati invito incompleti', 'scrivania-collaborativa-api')), 500);
             wp_die();
         }
 
         $sent = self::send_scrivania_invite_email($email, $token_to_send, $data, $ora);
         if (!$sent) {
-            wp_send_json_error(array('message' => 'Invio email fallito'), 500);
+            wp_send_json_error(array('message' => __('Invio email fallito', 'scrivania-collaborativa-api')), 500);
             wp_die();
         }
 
         wp_send_json_success(array(
-            'message' => $is_revoked ? 'Reinvito inviato' : 'Invito reinviato',
+            'message' => $is_revoked ? __('Reinvito inviato', 'scrivania-collaborativa-api') : __('Invito reinviato', 'scrivania-collaborativa-api'),
             'new_invite_id' => $new_invite_id ?: null,
         ));
         wp_die();
@@ -751,7 +751,7 @@ class Scrivania_Ajax {
      */
     public static function rest_nonce() {
         if (!is_user_logged_in()) {
-            wp_send_json_error(array('message' => 'Utente non loggato'), 401);
+            wp_send_json_error(array('message' => __('Utente non loggato', 'scrivania-collaborativa-api')), 401);
             wp_die();
         }
 
@@ -766,18 +766,18 @@ class Scrivania_Ajax {
      */
     public static function attiva_scrivania() {
         if (!is_user_logged_in()) {
-            wp_send_json_error('Utente non loggato.');
+            wp_send_json_error(__('Utente non loggato.', 'scrivania-collaborativa-api'));
             return;
         }
 
         if (!check_ajax_referer('scrivania_create_session', 'nonce', false)) {
-            echo '<div class="dashboard-feedback dashboard-feedback--error">Richiesta non valida o scaduta. Ricarica la pagina e riprova.</div>';
+            echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('Richiesta non valida o scaduta. Ricarica la pagina e riprova.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
 
         if (!function_exists('scrivania_user_can_create_session') || !scrivania_user_can_create_session()) {
             status_header(403);
-            echo '<div class="dashboard-feedback dashboard-feedback--error">La Scrivania richiede un piano Professional o Gold.</div>';
+            echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('La Scrivania richiede un piano Professional o Gold.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
 
@@ -794,19 +794,19 @@ class Scrivania_Ajax {
         $ora = isset($_POST['ora_invito']) ? sanitize_text_field($_POST['ora_invito']) : '';
         $raw_deck_id = isset($_POST['mazzo_id']) ? wp_unslash($_POST['mazzo_id']) : '';
         if (!self::is_valid_deck_id($raw_deck_id)) {
-            echo '<div class="dashboard-feedback dashboard-feedback--error">Il mazzo selezionato non è valido.</div>';
+            echo ('<div class="dashboard-feedback dashboard-feedback--error">' . esc_html__('Il mazzo selezionato non è valido.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
         $deck_id = self::normalize_deck_id($raw_deck_id);
 
         if (empty($emails) || empty($data) || empty($ora)) {
-            echo '<div style="color:red;">Dati mancanti o non validi.</div>';
+            echo ('<div style="color:red;">' . esc_html__('Dati mancanti o non validi.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
 
         $scheduled_at = self::parse_invite_schedule($data, $ora);
         if (!$scheduled_at) {
-            echo '<div style="color:red;">Data o orario non validi.</div>';
+            echo ('<div style="color:red;">' . esc_html__('Data o orario non validi.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
 
@@ -814,8 +814,18 @@ class Scrivania_Ajax {
         $ora = $scheduled_at->format('H:i');
 
         $emails = array_values(array_unique(array_filter(array_map('sanitize_email', $emails))));
+        if (count($emails) > 8) {
+            $message = __('Puoi invitare al massimo 8 utenti alla Scrivania.', 'scrivania-collaborativa-api');
+            if (($_POST['response_format'] ?? '') === 'json') {
+                wp_send_json_error(array('message' => $message), 400);
+                return;
+            }
+            status_header(400);
+            echo '<div class="dashboard-feedback dashboard-feedback--error">' . esc_html($message) . '</div>';
+            wp_die();
+        }
         if (empty($emails)) {
-            echo '<div style="color:red;">Nessun contatto valido.</div>';
+            echo ('<div style="color:red;">' . esc_html__('Nessun contatto valido.', 'scrivania-collaborativa-api') . '</div>');
             wp_die();
         }
 
@@ -937,14 +947,14 @@ class Scrivania_Ajax {
             ));
         }
 
-        echo "<div style='color:green; font-weight:600;'>Inviti inviati: " . intval($sent) . "</div>";
-        echo "<div style='margin-top:6px; color:#444;'>Stai invitando come utente ID " . intval($user_id) . "</div>";
-        echo "<div style='margin-top:2px; color:#444;'>Sessione ID " . intval($session_id) . " &middot; Creatore ID " . intval($session_creator_id ?: $user_id) . "</div>";
+        echo ('<div style=\'color:green; font-weight:600;\'>' . esc_html__('Inviti inviati:', 'scrivania-collaborativa-api') . ' ') . intval($sent) . "</div>";
+        echo ('<div style=\'margin-top:6px; color:#444;\'>' . esc_html__('Stai invitando come utente ID', 'scrivania-collaborativa-api') . ' ') . intval($user_id) . "</div>";
+        echo '<div style="margin-top:2px; color:#444;">' . esc_html(sprintf(__('Sessione ID %1$d · Creatore ID %2$d', 'scrivania-collaborativa-api'), intval($session_id), intval($session_creator_id ?: $user_id))) . '</div>';
         if (!empty($session_link)) {
-            echo "<div style='margin-top:10px;'><strong>Link per accedere alla sessione (solo creatore):</strong><br /><a href='" . esc_url($session_link) . "' target='_blank' rel='noopener noreferrer'>" . esc_html($session_link) . "</a></div>";
-            echo "<div style='margin-top:6px; color:#666;'>Gli invitati entreranno invece dal loro link <strong>/invito-scrivania/?token=...</strong>.</div>";
+            echo ('<div style=\'margin-top:10px;\'><strong>' . esc_html__('Link per accedere alla sessione (solo creatore):', 'scrivania-collaborativa-api') . '</strong><br /><a href=\'') . esc_url($session_link) . "' target='_blank' rel='noopener noreferrer'>" . esc_html($session_link) . "</a></div>";
+            echo ('<div style=\'margin-top:6px; color:#666;\'>' . esc_html__('Gli invitati entreranno invece dal loro link', 'scrivania-collaborativa-api') . ' <strong>/invito-scrivania/?token=...</strong>.</div>');
         } else {
-            echo "<div style='margin-top:10px; color:#666;'>Link sessione non disponibile: apri <a href='" . esc_url(home_url('/tool-scrivania/')) . "' target='_blank' rel='noopener noreferrer'>Tool Scrivania</a> (sei il creatore).</div>";
+            echo ('<div style=\'margin-top:10px; color:#666;\'>' . esc_html__('Link sessione non disponibile: apri', 'scrivania-collaborativa-api') . ' <a href=\'') . esc_url(home_url('/tool-scrivania/')) . ('\' target=\'_blank\' rel=\'noopener noreferrer\'>' . esc_html__('Tool Scrivania', 'scrivania-collaborativa-api') . '</a> ' . esc_html__('(sei il creatore).', 'scrivania-collaborativa-api') . '</div>');
         }
         wp_die();
     }

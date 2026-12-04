@@ -4,6 +4,8 @@
  * Description: Centralizza gli accessi cumulativi a corsi e giochi in base ai livelli Paid Memberships Pro.
  * Version: 1.0.0
  * Author: Innerplay
+ * Text Domain: innerplay-access-control
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
@@ -223,25 +225,25 @@ function ipt_user_can_preview_game($user_id, $game_id) {
  */
 function ipt_validate_game_session_access($session, $current_user, $expected_game_id = 0) {
     if (!is_object($session)) {
-        return new WP_Error('session_not_found', 'Sessione non trovata.', array('status' => 404));
+        return new WP_Error('session_not_found', __('Sessione non trovata.', 'innerplay-access-control'), array('status' => 404));
     }
 
     if (!($current_user instanceof WP_User) || intval($current_user->ID) <= 0) {
-        return new WP_Error('auth_required', 'Autenticazione richiesta.', array('status' => 401));
+        return new WP_Error('auth_required', __('Autenticazione richiesta.', 'innerplay-access-control'), array('status' => 401));
     }
 
     $status = isset($session->status) ? strtolower(trim((string) $session->status)) : '';
     if (in_array($status, array('revoked', 'cancelled', 'canceled'), true)) {
-        return new WP_Error('session_forbidden', 'Sessione non più disponibile.', array('status' => 403));
+        return new WP_Error('session_forbidden', __('Sessione non più disponibile.', 'innerplay-access-control'), array('status' => 403));
     }
 
     if ($status === 'expired' || (!empty($session->expires_at) && current_time('timestamp') > strtotime($session->expires_at))) {
-        return new WP_Error('session_expired', 'Sessione scaduta.', array('status' => 410));
+        return new WP_Error('session_expired', __('Sessione scaduta.', 'innerplay-access-control'), array('status' => 410));
     }
 
     $expected_game_id = intval($expected_game_id);
     if ($expected_game_id > 0 && intval($session->gioco_id) !== $expected_game_id) {
-        return new WP_Error('wrong_game', 'La sessione appartiene a un altro gioco.', array('status' => 409));
+        return new WP_Error('wrong_game', __('La sessione appartiene a un altro gioco.', 'innerplay-access-control'), array('status' => 409));
     }
 
     // Le anteprime restano private e richiedono il permesso admin a ogni accesso,
@@ -251,7 +253,7 @@ function ipt_validate_game_session_access($session, $current_user, $expected_gam
         || intval($session->host_user_id ?? 0) !== intval($current_user->ID)
         || intval($session->invited_user_id ?? 0) !== intval($current_user->ID)
     )) {
-        return new WP_Error('preview_forbidden', 'Anteprima riservata all’amministratore che l’ha aperta.', array('status' => 403));
+        return new WP_Error('preview_forbidden', __('Anteprima riservata all’amministratore che l’ha aperta.', 'innerplay-access-control'), array('status' => 403));
     }
 
     // Il piano e la classificazione del gioco possono cambiare durante l'anteprima.
@@ -260,7 +262,7 @@ function ipt_validate_game_session_access($session, $current_user, $expected_gam
         || intval($session->invited_user_id ?? 0) !== intval($current_user->ID)
         || !ipt_user_can_preview_game($current_user->ID, intval($session->gioco_id))
     )) {
-        return new WP_Error('preview_forbidden', 'Anteprima non disponibile per questo utente o per il piano attivo.', array('status' => 403));
+        return new WP_Error('preview_forbidden', __('Anteprima non disponibile per questo utente o per il piano attivo.', 'innerplay-access-control'), array('status' => 403));
     }
 
     $invited_user_id = isset($session->invited_user_id) ? intval($session->invited_user_id) : 0;
@@ -277,7 +279,7 @@ function ipt_validate_game_session_access($session, $current_user, $expected_gam
     }
 
     if (!$identity_matches) {
-        return new WP_Error('session_forbidden', 'Utente non autorizzato per questa sessione.', array('status' => 403));
+        return new WP_Error('session_forbidden', __('Utente non autorizzato per questa sessione.', 'innerplay-access-control'), array('status' => 403));
     }
 
     return true;
@@ -357,10 +359,10 @@ function ipt_protect_tutor_content_request() {
 
     $levels_url = function_exists('pmpro_url') ? pmpro_url('levels') : home_url('/livelli/');
     $message = sprintf(
-        'Il tuo piano non consente di accedere a questo contenuto. <a href="%s">Consulta i piani disponibili</a>.',
+        __('Il tuo piano non consente di accedere a questo contenuto. <a href="%s">Consulta i piani disponibili</a>.', 'innerplay-access-control'),
         esc_url($levels_url)
     );
-    wp_die(wp_kses_post($message), 'Accesso riservato', array('response' => 403));
+    wp_die(wp_kses_post($message), __('Accesso riservato', 'innerplay-access-control'), array('response' => 403));
 }
 add_action('template_redirect', 'ipt_protect_tutor_content_request', 1);
 
@@ -422,7 +424,7 @@ function ipt_protect_single_course_rest_request($response, $server, $request) {
     $status = is_user_logged_in() ? 403 : 401;
     return new WP_Error(
         $status === 401 ? 'rest_not_logged_in' : 'rest_forbidden_course',
-        $status === 401 ? 'Autenticazione richiesta.' : 'Corso non disponibile per il piano attivo.',
+        $status === 401 ? __('Autenticazione richiesta.', 'innerplay-access-control') : __('Corso non disponibile per il piano attivo.', 'innerplay-access-control'),
         array('status' => $status)
     );
 }
@@ -474,8 +476,8 @@ function ipt_customize_tutor_course_labels($translated, $text, $domain) {
     }
 
     $labels = array(
-        'Free' => 'Incluso nel tuo piano',
-        'Free access this course' => 'Accesso incluso nel tuo piano',
+        'Free' => __('Incluso nel tuo piano', 'innerplay-access-control'),
+        'Free access this course' => __('Accesso incluso nel tuo piano', 'innerplay-access-control'),
     );
 
     return isset($labels[$text]) ? $labels[$text] : $translated;
@@ -549,3 +551,8 @@ function ipt_filter_frontend_course_results($posts, $query) {
     }));
 }
 add_filter('the_posts', 'ipt_filter_frontend_course_results', 20, 2);
+
+// Frontend translations, editable with Loco Translate.
+add_action('init', static function () {
+    load_plugin_textdomain('innerplay-access-control', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});

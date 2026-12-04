@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/innerplay-inviti-manager/tests/invite-registration.php */
 define('ABSPATH', __DIR__ . '/');
 define('GIM_PLUGIN_FILE', dirname(__DIR__) . '/innerplay-inviti-manager.php');

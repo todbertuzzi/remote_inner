@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/manual-orders.php */
 define('PMPRO_FIC_TEST_BOOTSTRAP', true);
 define('MINUTE_IN_SECONDS', 60);
@@ -16,6 +17,12 @@ class MemberOrder {
     public $total = '122.00';
     public $timestamp = 1791849600;
     public $billing;
+    public $subtotal = 0;
+    public $tax = 0;
+    public $membership_level;
+    public $payment_type;
+    public $error;
+    public $shorterror;
     public function __construct($id = 0) {
         if (isset($GLOBALS['orders'][$id])) {
             foreach ($GLOBALS['orders'][$id] as $key => $value) $this->$key = $value;
@@ -277,7 +284,7 @@ $service = fixture(); $p = preview($service);
 check(count($post_requests) === 1 && str_ends_with($post_requests[0][0], '/issued_documents/totals'), 'Preview uses documented non-creating totals endpoint');
 $calculation = json_decode($post_requests[0][1]['body'], true);
 check(!isset($calculation['data']['payments_list']) && !isset($calculation['options']), 'Calculates invoice without conflicting payment sum');
-check($p['totals_verified'] === true && $p['preview_version'] === 5, 'Preview records remote totals and payment validation');
+check($p['totals_verified'] === true && $p['preview_version'] === 6, 'Preview records remote totals and payment validation');
 check($p['payload']['options']['fix_payments'] === true && $p['payload']['data']['payments_list'][0]['amount'] == 122, 'Payment alignment only after exact paid-total check');
 check($p['payload']['data']['stamp_duty'] === 0 && $p['payload']['data']['withholding_tax'] === 0
     && $p['payload']['data']['items_list'][0]['apply_withholding_taxes'] === false, 'Simple test explicitly disables additional charges and withholding defaults');

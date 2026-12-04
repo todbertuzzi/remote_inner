@@ -29,14 +29,14 @@ final class PMPro_FattureInCloud_Sync {
         }, self::PAGE);
         foreach (['company_id' => 'Codice Cliente / Company ID', 'access_token' => 'Token personale',
             'vat_id' => 'Aliquota per i documenti di prova', 'document_prefix' => 'Descrizione generica / simulazione',
-            'plan_descriptions' => 'Descrizioni in fattura per piano'] as $key => $label) {
+            'plan_descriptions' => 'Descrizioni in fattura per piano', 'eu_enabled'=>'B2B UE con VIES', 'seller_vat'=>'Partita IVA italiana del venditore', 'eu_vat_id'=>'Aliquota B2B UE (N2.1)', 'numbering'=>'Numerazione nuovi acquisti e rinnovi'] as $key => $label) {
             add_settings_field($key, $label, [$this, 'render_field'], self::PAGE, 'pmpro_fic_connection', ['key' => $key]);
         }
     }
 
     private function options(): array {
         $saved = get_option(self::OPTION_NAME, []);
-        $options = array_merge(['company_id' => 0, 'access_token' => '', 'vat_id' => '', 'document_prefix' => 'Abbonamento', 'plan_descriptions' => []], is_array($saved) ? $saved : []);
+        $options = array_merge(['company_id' => 0, 'access_token' => '', 'vat_id' => '', 'document_prefix' => 'Abbonamento', 'plan_descriptions' => [], 'eu_enabled'=>'0', 'seller_vat'=>'', 'eu_vat_id'=>'', 'numbering'=>'test'], is_array($saved) ? $saved : []);
         $options['plan_descriptions'] = $this->description_map($options['plan_descriptions']);
         return $options;
     }
@@ -78,7 +78,7 @@ final class PMPro_FattureInCloud_Sync {
         $company = $this->input($input, 'company_id');
         $next = ['company_id' => $old['company_id'], 'access_token' => defined('PMPRO_FIC_ACCESS_TOKEN') ? '' : $old['access_token'],
             'vat_id' => '', 'document_prefix' => sanitize_text_field($this->input($input, 'document_prefix')) ?: 'Abbonamento',
-            'plan_descriptions' => $old['plan_descriptions'], 'enabled' => 0];
+            'plan_descriptions' => $old['plan_descriptions'], 'enabled' => 0, 'eu_enabled'=>'0', 'seller_vat'=>$old['seller_vat'], 'eu_vat_id'=>$old['eu_vat_id'], 'numbering'=>$old['numbering']];
         if (array_key_exists('plan_descriptions', $input)) {
             if (is_array($input['plan_descriptions']) && count($input['plan_descriptions']) <= 100) {
                 $map = $this->description_map($input['plan_descriptions']);
@@ -123,8 +123,28 @@ final class PMPro_FattureInCloud_Sync {
                 add_settings_error(self::OPTION_NAME, 'vat', 'Verifica il collegamento e seleziona un’aliquota disponibile.');
             }
         }
-        if ([$old['company_id'], $this->token($old), (string) $old['vat_id'], $old['document_prefix'], $old['plan_descriptions']]
-            !== [$next['company_id'], $this->token($next), (string) $next['vat_id'], $next['document_prefix'], $next['plan_descriptions']]) $this->automation->invalidate();
+        if (array_key_exists('numbering', $input)) {
+            if (in_array($this->input($input, 'numbering'), ['test','split'], true)) $next['numbering'] = $this->input($input, 'numbering');
+            else add_settings_error(self::OPTION_NAME, 'numbering', 'Numerazione non valida.');
+        }
+        if (array_key_exists('seller_vat', $input)) {
+            $seller = PMPro_FIC_VIES::vat('IT', $this->input($input, 'seller_vat'));
+            $next['seller_vat'] = !is_wp_error($seller) && PMPro_FIC_Billing::valid_numeric_tax_id(substr($seller, 2)) ? $seller : '';
+        }
+        if (array_key_exists('eu_vat_id', $input) || $this->connection_key($old) !== $this->connection_key($next)) {
+            $next['eu_vat_id'] = '';
+            foreach ($this->connection($next)['vats'] ?? [] as $vat) {
+                if ((string) $vat['id'] === $this->input($input, 'eu_vat_id') && $vat['value'] === 0.0 && ($vat['ei_type'] ?? '') === 'N2.1') $next['eu_vat_id'] = (string) $vat['id'];
+            }
+        }
+        if ($this->input($input, 'eu_enabled') === '1') {
+            if ($next['seller_vat'] !== '' && $next['eu_vat_id'] !== '' && PMPro_FIC_Checkout_Tax::enabled()
+                && get_option('pmpro_gateway', '') === 'paypal' && get_option('pmpro_gateway_environment', '') === 'sandbox'
+                && get_option('pmpro_currency', '') === 'EUR') $next['eu_enabled'] = '1';
+            else add_settings_error(self::OPTION_NAME, 'eu_config', 'Per abilitare B2B UE servono calcolo netto attivo, PayPal Sandbox EUR, partita IVA venditore valida e aliquota FIC 0% con natura N2.1 verificata.');
+        }
+        if ([$old['company_id'], $this->token($old), (string) $old['vat_id'], $old['document_prefix'], $old['plan_descriptions'], $old['eu_enabled'], $old['seller_vat'], $old['eu_vat_id'], $old['numbering']]
+            !== [$next['company_id'], $this->token($next), (string) $next['vat_id'], $next['document_prefix'], $next['plan_descriptions'], $next['eu_enabled'], $next['seller_vat'], $next['eu_vat_id'], $next['numbering']]) $this->automation->invalidate();
         return $next;
     }
 
@@ -132,7 +152,22 @@ final class PMPro_FattureInCloud_Sync {
         $options = $this->options();
         $key = $args['key'];
         $name = self::OPTION_NAME . '[' . $key . ']';
-        if ($key === 'plan_descriptions') {
+        if ($key === 'eu_enabled') {
+            echo '<input type="hidden" name="' . esc_attr($name) . '" value="0"><label><input type="checkbox" name="' . esc_attr($name) . '" value="1"' . ($options[$key] === '1' ? ' checked' : '') . '> Abilita B2B UE nel collaudo Sandbox</label><p class="description">VIES verifica venditore, cliente e corrispondenza dei dati prima del totale senza IVA italiana. I casi non confermabili richiedono assistenza. Ricontrolli ogni 12 ore, validi 24 ore per i rinnovi; WP-Cron deve essere affidabile. Le eccezioni bloccano i documenti, non gli addebiti PayPal.</p>';
+        } elseif ($key === 'numbering') {
+            echo '<select name="' . esc_attr($name) . '">';
+            foreach (['test'=>'/TEST — collaudo', 'split'=>'/P — primo pagamento; /R — rinnovo'] as $value=>$label) echo '<option value="' . esc_attr($value) . '"' . selected($options[$key], $value, false) . '>' . esc_html($label) . '</option>';
+            echo '</select><p class="description">Scelta salvata nei nuovi checkout. Gli ordini e gli abbonamenti precedenti mantengono il sezionale originale. Il progressivo è assegnato da Fatture in Cloud. I documenti restano non elettronici di collaudo.</p>';
+        } elseif ($key === 'seller_vat') {
+            echo '<input class="regular-text" name="' . esc_attr($name) . '" value="' . esc_attr($options[$key]) . '" maxlength="13" placeholder="IT…"><p class="description">Partita IVA dell’impresa italiana venditrice: viene verificata nel VIES prima del checkout UE.</p>';
+        } elseif ($key === 'eu_vat_id') {
+            echo '<select name="' . esc_attr($name) . '"><option value="">Seleziona N2.1</option>';
+            foreach ($this->connection($options)['vats'] ?? [] as $vat) {
+                if ($vat['value'] !== 0.0 || ($vat['ei_type'] ?? '') !== 'N2.1') continue;
+                echo '<option value="' . esc_attr((string) $vat['id']) . '"' . selected($options[$key], (string) $vat['id'], false) . '>' . esc_html($vat['description'] . ' — N2.1 (ID ' . $vat['id'] . ')') . '</option>';
+            }
+            echo '</select><p class="description">Usa Verifica collegamento per aggiornare l’elenco delle aliquote; occorre natura N2.1, non una generica IVA zero.</p>';
+        } elseif ($key === 'plan_descriptions') {
             $levels = function_exists('pmpro_getAllLevels') ? pmpro_getAllLevels(true) : [];
             $levels = is_array($levels) ? $levels : [];
             $available = [];
@@ -211,13 +246,14 @@ final class PMPro_FattureInCloud_Sync {
             }
         }
         if (!$company) return new WP_Error('company_not_allowed', 'Il Codice Cliente non corrisponde a un’azienda accessibile con questo token.');
-        $vats = $this->api_get('/c/' . (int) $options['company_id'] . '/info/vat_types', $options);
+        // The basic fieldset omits ei_type, which is required to identify N2.1.
+        $vats = $this->api_get('/c/' . (int) $options['company_id'] . '/info/vat_types?fieldset=detailed', $options);
         if (is_wp_error($vats)) return $vats;
         $available = [];
         foreach ($vats as $vat) {
             if (!is_array($vat) || !isset($vat['id'], $vat['value']) || !is_int($vat['id']) || $vat['id'] < 0
                 || !is_numeric($vat['value']) || !is_finite((float) $vat['value']) || $vat['value'] < 0 || $vat['value'] > 100 || !empty($vat['is_disabled'])) continue;
-            $available[] = ['id' => $vat['id'], 'value' => (float) $vat['value'], 'description' => sanitize_text_field((string) ($vat['description'] ?? 'IVA'))];
+            $available[] = ['id' => $vat['id'], 'value' => (float) $vat['value'], 'description' => sanitize_text_field((string) ($vat['description'] ?? 'IVA'))] + (isset($vat['ei_type']) ? ['ei_type'=>PMPro_FIC_VIES::nature($vat['ei_type']) ?: sanitize_text_field((string) $vat['ei_type'])] : []);
         }
         if (!$available) return new WP_Error('no_vats', 'Nessuna aliquota utilizzabile ricevuta. Verifica le impostazioni dell’azienda.');
         $result = ['company_id' => (int) $options['company_id'], 'company_name' => sanitize_text_field((string) ($company['name'] ?? '')),
@@ -283,6 +319,7 @@ final class PMPro_FattureInCloud_Sync {
             get_option('pmpro_gateway', ''), get_option('pmpro_gateway_environment', ''), get_option('pmpro_currency', ''),
             get_option('pmpro_paypal_client_id_sandbox', ''), get_option('pmpro_paypal_client_secret_sandbox', '')];
         if ($options['plan_descriptions']) $parts[] = $options['plan_descriptions'];
+        if ($options['eu_enabled'] === '1' || $options['numbering'] === 'split') $parts[] = [$options['eu_enabled'], $options['seller_vat'], $options['eu_vat_id'], $options['numbering']];
         return hash('sha256', wp_json_encode($parts));
     }
 
@@ -298,6 +335,11 @@ final class PMPro_FattureInCloud_Sync {
                 $context = ['company_id' => (int) $options['company_id'], 'company_name' => $connection['company_name'],
                     'token' => $this->token($options), 'vat' => $vat, 'description' => $options['document_prefix']];
                 if ($options['plan_descriptions']) $context['plan_descriptions'] = $options['plan_descriptions'];
+                if ($options['eu_vat_id'] !== '') {
+                    foreach ($connection['vats'] ?? [] as $candidate) {
+                        if ((string) $candidate['id'] === $options['eu_vat_id'] && $candidate['value'] === 0.0 && ($candidate['ei_type'] ?? '') === 'N2.1') $context['eu_vat'] = $candidate;
+                    }
+                }
                 return $context;
             }
         }

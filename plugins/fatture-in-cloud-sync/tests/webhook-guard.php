@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/webhook-guard.php
  * Simulates PMPro 3.8.9 + addon PayPal. After the guard, the REAL PMPro 3.8.9 handler
  * (tests/fixtures/pmpro-3.8.9-recurring-payment-handler.php, verbatim) is executed exactly as the addon's

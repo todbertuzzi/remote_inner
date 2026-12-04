@@ -24,8 +24,8 @@ if (!function_exists('pmpro_getMembershipLevelForUser')) {
     ?>
     <main id="content" class="site-main">
         <div class="dashboard-pro">
-            <h1>Gestione Abbonamento</h1>
-            <p>Il sistema abbonamenti non risulta disponibile in questo momento.</p>
+            <h1><?php echo esc_html__('Gestione Abbonamento', 'hello-elementor-child'); ?></h1>
+            <p><?php echo esc_html__('Il sistema abbonamenti non risulta disponibile in questo momento.', 'hello-elementor-child'); ?></p>
         </div>
     </main>
     <?php
@@ -47,9 +47,9 @@ if ((empty($membership_level) || $user_access_tier === '') && !current_user_can(
     ?>
     <main id="content" class="site-main">
         <div class="dashboard-pro">
-            <h2>Accesso riservato</h2>
-            <p>Questa pagina è disponibile solo per utenti con un abbonamento attivo.</p>
-            <p><a href="<?php echo esc_url($levels_url); ?>">Vai ai piani di abbonamento</a></p>
+            <h2><?php echo esc_html__('Accesso riservato', 'hello-elementor-child'); ?></h2>
+            <p><?php echo esc_html__('Questa pagina è disponibile solo per utenti con un abbonamento attivo.', 'hello-elementor-child'); ?></p>
+            <p><a href="<?php echo esc_url($levels_url); ?>"><?php echo esc_html__('Vai ai piani di abbonamento', 'hello-elementor-child'); ?></a></p>
         </div>
     </main>
     <?php
@@ -143,27 +143,27 @@ get_header(); ?>
 
 <main id="content" class="site-main">
     <div class="dashboard-pro">
-        <h2>Gestione Abbonamento</h2>
+        <h2><?php echo esc_html__('Gestione Abbonamento', 'hello-elementor-child'); ?></h2>
 
         <p class="dashboard-user-summary">
-            <strong>Sei loggato come:</strong>
+            <strong><?php echo esc_html__('Sei loggato come:', 'hello-elementor-child'); ?></strong>
             <?php echo esc_html($current_user->user_email); ?> (ID <?php echo intval($current_user->ID); ?>)
         </p>
 
-        <div class="pmpro-membership-tabs" role="tablist" aria-label="Gestione Abbonamento">
-            <button type="button" class="active" role="tab" data-tab-target="attivita" aria-selected="true" onclick="toggleTab('attivita')">📄 Attività</button>
-            <button type="button" role="tab" data-tab-target="rubrica-contatti" aria-selected="false" onclick="toggleTab('rubrica-contatti')">📄 Rubrica Contatti</button>
+        <div class="pmpro-membership-tabs" role="tablist" aria-label="<?php echo esc_attr__('Gestione Abbonamento', 'hello-elementor-child'); ?>">
+            <button type="button" class="active" role="tab" data-tab-target="attivita" aria-selected="true" onclick="toggleTab('attivita')"><?php echo esc_html__('📄 Attività', 'hello-elementor-child'); ?></button>
+            <button type="button" role="tab" data-tab-target="rubrica-contatti" aria-selected="false" onclick="toggleTab('rubrica-contatti')"><?php echo esc_html__('📄 Rubrica Contatti', 'hello-elementor-child'); ?></button>
             <?php if ($can_manage_scrivania): ?>
-            <button type="button" role="tab" data-tab-target="gestione-inviti" aria-selected="false" onclick="toggleTab('gestione-inviti')">📄 Gestione inviti</button>
+            <button type="button" role="tab" data-tab-target="gestione-inviti" aria-selected="false" onclick="toggleTab('gestione-inviti')"><?php echo esc_html__('📄 Gestione inviti', 'hello-elementor-child'); ?></button>
             <?php endif; ?>
-            <button type="button" role="tab" data-tab-target="membership-info" aria-selected="false" onclick="toggleTab('membership-info')">📄 Dettagli Abbonamento</button>
-            <button type="button" role="tab" data-tab-target="invoice-history" aria-selected="false" onclick="toggleTab('invoice-history')">💳 Storico Pagamenti</button>
-            <button type="button" role="tab" data-tab-target="change-level" aria-selected="false" onclick="toggleTab('change-level')">🔁 Cambia Piano</button>
-            <button type="button" role="tab" data-tab-target="cancel-membership" aria-selected="false" onclick="toggleTab('cancel-membership')">❌ Disdici Abbonamento</button>
+            <button type="button" role="tab" data-tab-target="membership-info" aria-selected="false" onclick="toggleTab('membership-info')"><?php echo esc_html__('📄 Dettagli Abbonamento', 'hello-elementor-child'); ?></button>
+            <button type="button" role="tab" data-tab-target="invoice-history" aria-selected="false" onclick="toggleTab('invoice-history')"><?php echo esc_html__('💳 Storico Pagamenti', 'hello-elementor-child'); ?></button>
+            <button type="button" role="tab" data-tab-target="change-level" aria-selected="false" onclick="toggleTab('change-level')"><?php echo esc_html__('🔁 Cambia Piano', 'hello-elementor-child'); ?></button>
+            <button type="button" role="tab" data-tab-target="cancel-membership" aria-selected="false" onclick="toggleTab('cancel-membership')"><?php echo esc_html__('❌ Disdici Abbonamento', 'hello-elementor-child'); ?></button>
         </div>
 
         <div id="attivita" class="pmpro-tab-content" role="tabpanel" aria-hidden="false">
-            <h3>Giochi disponibili</h3>
+            <h3><?php echo esc_html__('Giochi disponibili', 'hello-elementor-child'); ?></h3>
             <?php if (!empty($giochi)) : ?>
                 <div class="dashboard-content-list dashboard-games">
                     <?php foreach ($giochi as $gioco): ?>
@@ -179,9 +179,9 @@ get_header(); ?>
                                     <button
                                         type="submit"
                                         class="dashboard-content-invite dashboard-content-preview"
-                                        aria-label="<?php echo esc_attr('Anteprima: ' . $gioco['title']); ?>"
+                                        aria-label="<?php echo esc_attr(__('Anteprima: ', 'hello-elementor-child') . $gioco['title']); ?>"
                                     >
-                                        Anteprima
+                                        <?php echo esc_html__('Anteprima', 'hello-elementor-child'); ?>
                                     </button>
                                 </form>
                                 <button
@@ -190,17 +190,17 @@ get_header(); ?>
                                     data-gioco-id="<?php echo intval($gioco['id']); ?>"
                                     data-gioco-title="<?php echo esc_attr($gioco['title']); ?>"
                                 >
-                                    Invita
+                                    <?php echo esc_html__('Invita', 'hello-elementor-child'); ?>
                                 </button>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php else : ?>
-                <p>Non ci sono giochi disponibili.</p>
+                <p><?php echo esc_html__('Non ci sono giochi disponibili.', 'hello-elementor-child'); ?></p>
             <?php endif; ?>
 
-            <h3>Corsi disponibili</h3>
+            <h3><?php echo esc_html__('Corsi disponibili', 'hello-elementor-child'); ?></h3>
             <?php if (!empty($corsi)) : ?>
                 <div class="dashboard-content-list dashboard-courses">
                     <?php foreach ($corsi as $corso): ?>
@@ -213,89 +213,89 @@ get_header(); ?>
 
                             <div class="dashboard-content-actions">
                                 <a href="<?php echo esc_url($corso['link']); ?>" class="dashboard-content-link">
-                                    Vai al corso
+                                    <?php echo esc_html__('Vai al corso', 'hello-elementor-child'); ?>
                                 </a>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php else : ?>
-                <p>Non ci sono corsi disponibili.</p>
+                <p><?php echo esc_html__('Non ci sono corsi disponibili.', 'hello-elementor-child'); ?></p>
             <?php endif; ?>
 
             <?php if ($can_manage_scrivania): ?>
-            <h3>Tool Scrivania</h3>
-            <a href="/tool-scrivania">Vai alla Scrivania</a>
-            <button id="openScrivaniaModal">Invita al Tool</button>
+            <h3><?php echo esc_html__('Tool Scrivania', 'hello-elementor-child'); ?></h3>
+            <a href="/tool-scrivania"><?php echo esc_html__('Vai alla Scrivania', 'hello-elementor-child'); ?></a>
+            <button id="openScrivaniaModal"><?php echo esc_html__('Invita al Tool', 'hello-elementor-child'); ?></button>
 
             <?php endif; ?>
 
             <?php if (in_array($user_access_tier, array('gold', 'admin'), true)): ?>
-                <h3>Contenuti Extra (solo Gold)</h3>
+                <h3><?php echo esc_html__('Contenuti Extra (solo Gold)', 'hello-elementor-child'); ?></h3>
                 <a href="/area-gold/" class="dashboard-content-link">
-                    Vai ai contenuti extra
+                    <?php echo esc_html__('Vai ai contenuti extra', 'hello-elementor-child'); ?>
                 </a>
             <?php endif; ?>
         </div>
 
         <div id="rubrica-contatti" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Aggiungi Contatto</h3>
+            <h3><?php echo esc_html__('Aggiungi Contatto', 'hello-elementor-child'); ?></h3>
             <form id="aggiungiContattoForm" action="#" method="post">
-                <input type="text" id="contatto_nome" name="nome" placeholder="Nome" required>
-                <input type="email" id="contatto_email" name="email" placeholder="Email" required>
-                <button id="addContact" type="submit">Aggiungi contatto</button>
+                <input type="text" id="contatto_nome" name="nome" placeholder="<?php echo esc_attr__('Nome', 'hello-elementor-child'); ?>" required>
+                <input type="email" id="contatto_email" name="email" placeholder="<?php echo esc_attr__('Email', 'hello-elementor-child'); ?>" required>
+                <button id="addContact" type="submit"><?php echo esc_html__('Aggiungi contatto', 'hello-elementor-child'); ?></button>
             </form>
             <div id="rubrica_msg"></div>
 
-            <h3>Rubrica</h3>
+            <h3><?php echo esc_html__('Rubrica', 'hello-elementor-child'); ?></h3>
             <div id="rubricaContatti">
-                <p>Caricamento contatti...</p>
+                <p><?php echo esc_html__('Caricamento contatti...', 'hello-elementor-child'); ?></p>
             </div>
         </div>
 
         <?php if ($can_manage_scrivania): ?>
         <div id="gestione-inviti" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Gestione Inviti (Scrivania)</h3>
+            <h3><?php echo esc_html__('Gestione Inviti (Scrivania)', 'hello-elementor-child'); ?></h3>
 
             <div class="scrivania-invites-toolbar">
                 <div>
-                    <label class="scrivania-session-label" for="scrivaniaSessionSelect">Sessione:</label>
+                    <label class="scrivania-session-label" for="scrivaniaSessionSelect"><?php echo esc_html__('Sessione:', 'hello-elementor-child'); ?></label>
                     <select id="scrivaniaSessionSelect"></select>
                 </div>
 
-                <a id="scrivaniaOpenToolLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Apri la sessione</a>
+                <a id="scrivaniaOpenToolLink" href="#" target="_blank" rel="noopener noreferrer" hidden><?php echo esc_html__('Apri la sessione', 'hello-elementor-child'); ?></a>
 
-                <button id="openScrivaniaModalFromInvites" type="button">Invita al Tool</button>
-                <button id="scrivaniaInvitesRefresh" type="button">Aggiorna elenco</button>
+                <button id="openScrivaniaModalFromInvites" type="button"><?php echo esc_html__('Invita al Tool', 'hello-elementor-child'); ?></button>
+                <button id="scrivaniaInvitesRefresh" type="button"><?php echo esc_html__('Aggiorna elenco', 'hello-elementor-child'); ?></button>
             </div>
 
             <div id="scrivaniaInvitesMsg" class="dashboard-message-region" aria-live="polite"></div>
 
             <div id="scrivaniaInvitesTableWrap">
-                <p>Caricamento inviti...</p>
+                <p><?php echo esc_html__('Caricamento inviti...', 'hello-elementor-child'); ?></p>
             </div>
         </div>
 
         <?php endif; ?>
 
         <div id="membership-info" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Dettagli Attuali</h3>
+            <h3><?php echo esc_html__('Dettagli Attuali', 'hello-elementor-child'); ?></h3>
             <?php echo do_shortcode('[pmpro_account sections="membership"]'); ?>
         </div>
 
         <div id="invoice-history" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Storico Fatture</h3>
+            <h3><?php echo esc_html__('Storico Fatture', 'hello-elementor-child'); ?></h3>
             <?php echo do_shortcode('[pmpro_account sections="invoices"]'); ?>
         </div>
 
         <div id="change-level" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Cambia Piano</h3>
-            <p><a href="<?php echo esc_url(pmpro_url('levels')); ?>">Vai alla pagina cambio piano</a></p>
+            <h3><?php echo esc_html__('Cambia Piano', 'hello-elementor-child'); ?></h3>
+            <p><a href="<?php echo esc_url(pmpro_url('levels')); ?>"><?php echo esc_html__('Vai alla pagina cambio piano', 'hello-elementor-child'); ?></a></p>
         </div>
 
         <div id="cancel-membership" class="pmpro-tab-content" role="tabpanel" aria-hidden="true" hidden>
-            <h3>Disdici Abbonamento</h3>
-            <p><a href="<?php echo esc_url(pmpro_url('cancel')); ?>">Vai alla pagina disdetta</a></p>
+            <h3><?php echo esc_html__('Disdici Abbonamento', 'hello-elementor-child'); ?></h3>
+            <p><a href="<?php echo esc_url(pmpro_url('cancel')); ?>"><?php echo esc_html__('Vai alla pagina disdetta', 'hello-elementor-child'); ?></a></p>
         </div>
     </div>
 </main>
@@ -306,8 +306,8 @@ $scrivania_deck_options = function_exists('scrivania_get_deck_options')
     : (function_exists('gim_get_scrivania_deck_options')
         ? gim_get_scrivania_deck_options()
     : array(
-        array('id' => 0, 'label' => 'Mazzo 0', 'description' => 'Verticale', 'preview_url' => ''),
-        array('id' => 1, 'label' => 'Mazzo 1', 'description' => 'Orizzontale 4/3', 'preview_url' => ''),
+        array('id' => 0, 'label' => __('Mazzo 0', 'hello-elementor-child'), 'description' => __('Verticale', 'hello-elementor-child'), 'preview_url' => ''),
+        array('id' => 1, 'label' => __('Mazzo 1', 'hello-elementor-child'), 'description' => __('Orizzontale 4/3', 'hello-elementor-child'), 'preview_url' => ''),
     ));
 $scrivania_initial_deck = !empty($scrivania_deck_options)
     ? reset($scrivania_deck_options)
@@ -316,18 +316,18 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
 
 <section id="inviteModal" class="dashboard-modal" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle" data-invite-kind="game" hidden>
     <header class="invite-header">
-        <div><p class="invite-eyebrow">Giochi</p><h2 id="inviteModalTitle" tabindex="-1">Invita al gioco</h2>
+        <div><p class="invite-eyebrow"><?php echo esc_html__('Giochi', 'hello-elementor-child'); ?></p><h2 id="inviteModalTitle" tabindex="-1"><?php echo esc_html__('Invita al gioco', 'hello-elementor-child'); ?></h2>
         <p class="invite-subtitle" id="modalGiocoTitle"></p></div>
-        <button type="button" class="invite-close" data-invite-close aria-label="Chiudi la finestra">×</button>
+        <button type="button" class="invite-close" data-invite-close aria-label="<?php echo esc_attr__('Chiudi la finestra', 'hello-elementor-child'); ?>">×</button>
     </header>
     <div class="invite-body">
         <form id="gameInviteForm" class="invite-form" novalidate>
             <div class="invite-contacts">
-                <div class="invite-section-heading"><label for="inviteModalSearch">Partecipante</label><span class="invite-count" aria-live="polite">0 selezionati</span></div>
-                <p class="invite-hint">Seleziona un contatto dalla rubrica.</p>
-                <input id="inviteModalSearch" class="invite-search" type="search" placeholder="Cerca nome o email" autocomplete="off" aria-controls="contattiModalList">
-                <div id="contattiModalList" class="invite-contact-list" role="group" aria-label="Contatti da invitare" aria-describedby="inviteModalContactsError"><p>Caricamento contatti…</p></div>
-                <p class="invite-no-results" hidden>Nessun contatto corrisponde alla ricerca.</p>
+                <div class="invite-section-heading"><label for="inviteModalSearch"><?php echo esc_html__('Partecipante', 'hello-elementor-child'); ?></label><span class="invite-count" aria-live="polite"><?php echo esc_html__('0 selezionati', 'hello-elementor-child'); ?></span></div>
+                <p class="invite-hint"><?php echo esc_html__('Seleziona un contatto dalla rubrica.', 'hello-elementor-child'); ?></p>
+                <input id="inviteModalSearch" class="invite-search" type="search" placeholder="<?php echo esc_attr__('Cerca nome o email', 'hello-elementor-child'); ?>" autocomplete="off" aria-controls="contattiModalList">
+                <div id="contattiModalList" class="invite-contact-list" role="group" aria-label="<?php echo esc_attr__('Contatti da invitare', 'hello-elementor-child'); ?>" aria-describedby="inviteModalContactsError"><p><?php echo esc_html__('Caricamento contatti…', 'hello-elementor-child'); ?></p></div>
+                <p class="invite-no-results" hidden><?php echo esc_html__('Nessun contatto corrisponde alla ricerca.', 'hello-elementor-child'); ?></p>
                 <p id="inviteModalContactsError" class="invite-field-error"></p>
             </div>
             <div class="invite-settings"><input type="hidden" id="modalGiocoId"></div>
@@ -336,32 +336,33 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
         <div class="invite-result" hidden></div>
     </div>
     <footer class="invite-footer">
-        <span class="invite-footer-note">Il contatto riceverà il link via email.</span>
-        <button type="button" class="invite-secondary" data-invite-close>Annulla</button>
-        <button type="submit" class="invite-primary" form="gameInviteForm" data-invite-submit disabled>Invia invito</button>
+        <span class="invite-footer-note"><?php echo esc_html__('Il contatto riceverà il link via email.', 'hello-elementor-child'); ?></span>
+        <button type="button" class="invite-secondary" data-invite-close><?php echo esc_html__('Annulla', 'hello-elementor-child'); ?></button>
+        <button type="submit" class="invite-primary" form="gameInviteForm" data-invite-submit disabled><?php echo esc_html__('Invia invito', 'hello-elementor-child'); ?></button>
     </footer>
 </section>
 
 <?php if ($can_manage_scrivania): ?>
 <section id="scrivaniaInviteModal" class="dashboard-modal" role="dialog" aria-modal="true" aria-labelledby="scrivaniaInviteModalTitle" data-invite-kind="scrivania" hidden>
     <header class="invite-header">
-        <div><p class="invite-eyebrow">Tool carte</p><h2 id="scrivaniaInviteModalTitle" tabindex="-1">Invita alla Scrivania</h2>
-        <p class="invite-subtitle">Scegli chi partecipa e prepara la sessione.</p></div>
-        <button type="button" class="invite-close" data-invite-close aria-label="Chiudi la finestra">×</button>
+        <div><p class="invite-eyebrow"><?php echo esc_html__('Tool carte', 'hello-elementor-child'); ?></p><h2 id="scrivaniaInviteModalTitle" tabindex="-1"><?php echo esc_html__('Invita alla Scrivania', 'hello-elementor-child'); ?></h2>
+        <p class="invite-subtitle"><?php echo esc_html__('Scegli chi partecipa e prepara la sessione.', 'hello-elementor-child'); ?></p></div>
+        <button type="button" class="invite-close" data-invite-close aria-label="<?php echo esc_attr__('Chiudi la finestra', 'hello-elementor-child'); ?>">×</button>
     </header>
     <div class="invite-body">
         <form id="scrivaniaInviteForm" class="invite-form invite-form--columns" novalidate>
             <div class="invite-contacts">
-                <div class="invite-section-heading"><label for="scrivaniaInviteModalSearch">Partecipanti</label><span class="invite-count" aria-live="polite">0 selezionati</span></div>
-                <p class="invite-hint">Seleziona uno o più contatti.</p>
-                <input id="scrivaniaInviteModalSearch" class="invite-search" type="search" placeholder="Cerca nome o email" autocomplete="off" aria-controls="scrivaniaContattiList">
-                <div id="scrivaniaContattiList" class="invite-contact-list" role="group" aria-label="Contatti da invitare" aria-describedby="scrivaniaInviteModalContactsError"><p>Caricamento contatti…</p></div>
-                <p class="invite-no-results" hidden>Nessun contatto corrisponde alla ricerca.</p>
+                <div class="invite-section-heading"><label for="scrivaniaInviteModalSearch"><?php echo esc_html__('Partecipanti', 'hello-elementor-child'); ?></label><span class="invite-count" aria-live="polite"><?php echo esc_html__('0 selezionati', 'hello-elementor-child'); ?></span></div>
+                <p class="invite-hint"><?php echo esc_html__('Seleziona fino a 8 invitati. Tu non sei incluso nel conteggio.', 'hello-elementor-child'); ?></p>
+                <p class="invite-hint" data-invite-limit-status role="status"></p>
+                <input id="scrivaniaInviteModalSearch" class="invite-search" type="search" placeholder="<?php echo esc_attr__('Cerca nome o email', 'hello-elementor-child'); ?>" autocomplete="off" aria-controls="scrivaniaContattiList">
+                <div id="scrivaniaContattiList" class="invite-contact-list" role="group" aria-label="<?php echo esc_attr__('Contatti da invitare', 'hello-elementor-child'); ?>" aria-describedby="scrivaniaInviteModalContactsError"><p><?php echo esc_html__('Caricamento contatti…', 'hello-elementor-child'); ?></p></div>
+                <p class="invite-no-results" hidden><?php echo esc_html__('Nessun contatto corrisponde alla ricerca.', 'hello-elementor-child'); ?></p>
                 <p id="scrivaniaInviteModalContactsError" class="invite-field-error"></p>
             </div>
             <div class="invite-settings">
                 <div class="scrivania-deck-picker">
-                    <label class="dashboard-modal-label" for="scrivania_mazzo">Scegli il mazzo</label>
+                    <label class="dashboard-modal-label" for="scrivania_mazzo"><?php echo esc_html__('Scegli il mazzo', 'hello-elementor-child'); ?></label>
                     <select
                         id="scrivania_mazzo"
                         class="dashboard-modal-field scrivania-deck-select"
@@ -382,7 +383,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                             id="scrivaniaDeckPreviewImage"
                             class="scrivania-deck-preview-image"
                             src="<?php echo esc_url($scrivania_initial_deck['preview_url'] ?? ''); ?>"
-                            alt="<?php echo esc_attr(!empty($scrivania_initial_deck['label']) ? 'Anteprima ' . $scrivania_initial_deck['label'] : ''); ?>"
+                            alt="<?php echo esc_attr(!empty($scrivania_initial_deck['label']) ? __('Anteprima ', 'hello-elementor-child') . $scrivania_initial_deck['label'] : ''); ?>"
                             <?php echo empty($scrivania_initial_deck['preview_url']) ? 'hidden' : ''; ?>
                         >
                         <div class="scrivania-deck-preview-copy">
@@ -393,12 +394,12 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 </div>
                 <div class="invite-schedule">
                     <div>
-                        <label for="data_scrivania">Data</label>
+                        <label for="data_scrivania"><?php echo esc_html__('Data', 'hello-elementor-child'); ?></label>
                         <input type="date" id="data_scrivania" required aria-describedby="data_scrivania_error">
                         <span class="invite-field-error" id="data_scrivania_error"></span>
                     </div>
                     <div>
-                        <label for="ora_scrivania">Ora</label>
+                        <label for="ora_scrivania"><?php echo esc_html__('Ora', 'hello-elementor-child'); ?></label>
                         <input type="time" id="ora_scrivania" required aria-describedby="ora_scrivania_error">
                         <span class="invite-field-error" id="ora_scrivania_error"></span>
                     </div>
@@ -409,9 +410,9 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
         <div class="invite-result" hidden></div>
     </div>
     <footer class="invite-footer">
-        <span class="invite-footer-note">Gli invitati riceveranno un link personale.</span>
-        <button type="button" class="invite-secondary" data-invite-close>Annulla</button>
-        <button type="submit" class="invite-primary" form="scrivaniaInviteForm" data-invite-submit disabled>Invia invito</button>
+        <span class="invite-footer-note"><?php echo esc_html__('Gli invitati riceveranno un link personale.', 'hello-elementor-child'); ?></span>
+        <button type="button" class="invite-secondary" data-invite-close><?php echo esc_html__('Annulla', 'hello-elementor-child'); ?></button>
+        <button type="submit" class="invite-primary" form="scrivaniaInviteForm" data-invite-submit disabled><?php echo esc_html__('Invia invito', 'hello-elementor-child'); ?></button>
     </footer>
 </section>
 <?php endif; ?>
@@ -427,6 +428,12 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
 </script>
 
 <script>
+function iptT(message, values = {}) {
+    const translated = window.iptI18n?.["hello-elementor-child"]?.[message] ?? message;
+    return translated.replace(/\{(\w+)\}/g, (match, key) => Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match);
+}
+function iptEscape(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); }
+
     function toggleTab(id, sessionId) {
         const tabs = document.querySelectorAll('.pmpro-tab-content');
         const buttons = document.querySelectorAll('.pmpro-membership-tabs [data-tab-target]');
@@ -473,7 +480,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
             }, function(data) {
                 $('#rubricaContatti').html(data);
             }).fail(function() {
-                $('#rubricaContatti').html('<div class="dashboard-feedback dashboard-feedback--error">Errore nel caricamento contatti. Riprova.</div>');
+                $('#rubricaContatti').html(("<div class=\"dashboard-feedback dashboard-feedback--error\">" + iptEscape(iptT("Errore nel caricamento contatti. Riprova.")) + "</div>"));
             });
         }
 
@@ -493,12 +500,12 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
             const email = $.trim($('#contatto_email').val());
 
             if (!nome || !email) {
-                $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--error" data-status="error">Compila nome ed email.</div>');
+                $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--error\" data-status=\"error\">" + iptEscape(iptT("Compila nome ed email.")) + "</div>"));
                 return;
             }
 
             $submit.prop('disabled', true);
-            $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--info" data-status="info">Salvataggio in corso...</div>');
+            $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--info\" data-status=\"info\">" + iptEscape(iptT("Salvataggio in corso...")) + "</div>"));
 
             $.post(ajaxurl, {
                 action: 'aggiungi_contatto_utente',
@@ -517,7 +524,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                     caricaRubrica();
                 }
             }).fail(function() {
-                $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--error" data-status="error">Errore di rete durante il salvataggio. Riprova.</div>');
+                $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--error\" data-status=\"error\">" + iptEscape(iptT("Errore di rete durante il salvataggio. Riprova.")) + "</div>"));
             }).always(function() {
                 $submit.prop('disabled', false);
             });
@@ -530,16 +537,16 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
             const label = name ? (name + ' <' + email + '>') : email;
 
             if (!email) {
-                $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--error" data-status="error">Contatto non valido.</div>');
+                $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--error\" data-status=\"error\">" + iptEscape(iptT("Contatto non valido.")) + "</div>"));
                 return;
             }
 
-            if (!window.confirm('Vuoi eliminare questo contatto dalla rubrica?\n' + label)) {
+            if (!window.confirm(iptT('Vuoi eliminare il contatto {name} dalla rubrica?', { name: label }))) {
                 return;
             }
 
             $button.prop('disabled', true);
-            $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--info" data-status="info">Eliminazione in corso...</div>');
+            $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--info\" data-status=\"info\">" + iptEscape(iptT("Eliminazione in corso...")) + "</div>"));
 
             $.post(ajaxurl, {
                 action: 'elimina_contatto_utente',
@@ -554,7 +561,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                     caricaRubrica();
                 }
             }).fail(function() {
-                $('#rubrica_msg').html('<div class="rubrica-feedback dashboard-feedback dashboard-feedback--error" data-status="error">Errore di rete durante l\'eliminazione. Riprova.</div>');
+                $('#rubrica_msg').html(("<div class=\"rubrica-feedback dashboard-feedback dashboard-feedback--error\" data-status=\"error\">" + iptEscape(iptT("Errore di rete durante l'eliminazione. Riprova.")) + "</div>"));
             }).always(function() {
                 $button.prop('disabled', false);
             });
@@ -566,14 +573,14 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
 
             $sel.empty();
             if (!sessions || sessions.length === 0) {
-                $sel.append('<option value="">Nessuna sessione</option>');
+                $sel.append(("<option value=\"\">" + iptEscape(iptT("Nessuna sessione")) + "</option>"));
                 return;
             }
 
             sessions.forEach(s => {
                 const id = String(s.id);
                 const archived = s.archived ? ' (archiviata)' : '';
-                const name = s.name ? s.name : ('Sessione ' + id);
+                const name = s.name ? s.name : (iptT("Sessione ") + id);
                 const created = s.created_at ? (' - ' + String(s.created_at).slice(0, 10)) : '';
                 const label = escapeHtml(name + ' #' + id + archived + created);
                 const selectedAttr = (id === current) ? ' selected' : '';
@@ -583,7 +590,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
 
         function renderScrivaniaInvites(invites, features) {
             if (!invites || invites.length === 0) {
-                $('#scrivaniaInvitesTableWrap').html('<p>Nessun invito trovato per questa sessione.</p>');
+                $('#scrivaniaInvitesTableWrap').html(("<p>" + iptEscape(iptT("Nessun invito trovato per questa sessione.")) + "</p>"));
                 return;
             }
 
@@ -591,11 +598,11 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
             let html = '';
             html += '<table class="scrivania-invites-table">';
             html += '<thead><tr>';
-            html += '<th>Email</th>';
-            html += '<th>Ruolo</th>';
-            html += '<th>Stato</th>';
-            html += '<th>Invito</th>';
-            html += '<th>Azioni</th>';
+            html += ("<th>" + iptEscape(iptT("Email")) + "</th>");
+            html += ("<th>" + iptEscape(iptT("Ruolo")) + "</th>");
+            html += ("<th>" + iptEscape(iptT("Stato")) + "</th>");
+            html += ("<th>" + iptEscape(iptT("Invito")) + "</th>");
+            html += ("<th>" + iptEscape(iptT("Azioni")) + "</th>");
             html += '</tr></thead>';
             html += '<tbody>';
 
@@ -605,7 +612,11 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 const role = String(inv.role || 'viewer');
                 const status = String(inv.status || 'pending');
 
-                const statusLabel = escapeHtml(status);
+                const statusLabels = {
+                    pending: iptT('In attesa'), verified: iptT('Verificato'),
+                    consumed: iptT('Accettato'), revoked: iptT('Revocato')
+                };
+                const statusLabel = escapeHtml(statusLabels[status] || status);
                 const statusPill = '<span class="scrivania-invites-status">' + statusLabel + '</span>';
 
                 const whenParts = [];
@@ -618,15 +629,15 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                     meta += '<div><strong>' + escapeHtml(inv.invitato_name) + '</strong></div>';
                 }
                 if (inv.invitato_user_id) {
-                    meta += '<div class="scrivania-invite-meta">User ID: ' + escapeHtml(inv.invitato_user_id) + '</div>';
+                    meta += ("<div class=\"scrivania-invite-meta\">" + iptEscape(iptT("User ID: "))) + escapeHtml(inv.invitato_user_id) + '</div>';
                 }
                 if (inv.last_sent_at) {
-                    meta += '<div class="scrivania-invite-meta">Ultimo invio: ' + escapeHtml(inv.last_sent_at) + '</div>';
+                    meta += ("<div class=\"scrivania-invite-meta\">" + iptEscape(iptT("Ultimo invio: "))) + escapeHtml(inv.last_sent_at) + '</div>';
                 } else if (inv.created_at) {
-                    meta += '<div class="scrivania-invite-meta">Creato: ' + escapeHtml(inv.created_at) + '</div>';
+                    meta += ("<div class=\"scrivania-invite-meta\">" + iptEscape(iptT("Creato: "))) + escapeHtml(inv.created_at) + '</div>';
                 }
                 if (inv.resend_count !== null && inv.resend_count !== undefined) {
-                    meta += '<div class="scrivania-invite-meta">Reinvii: ' + escapeHtml(inv.resend_count) + '</div>';
+                    meta += ("<div class=\"scrivania-invite-meta\">" + iptEscape(iptT("Reinvii: "))) + escapeHtml(inv.resend_count) + '</div>';
                 }
 
                 let roleCell = '-';
@@ -635,12 +646,12 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                     const editorSel = role === 'editor' ? ' selected' : '';
                     roleCell = '' +
                         '<select class="scrivaniaRoleSelect" data-invite-id="' + escapeHtml(id) + '">' +
-                        '<option value="viewer"' + viewerSel + '>viewer</option>' +
-                        '<option value="editor"' + editorSel + '>editor</option>' +
+                        '<option value="viewer"' + viewerSel + (">" + iptEscape(iptT("Osservatore")) + "</option>") +
+                        '<option value="editor"' + editorSel + (">" + iptEscape(iptT("Editor")) + "</option>") +
                         '</select>';
                 }
 
-                const resendLabel = (status === 'revoked') ? 'Reinvita' : 'Reinvia';
+                const resendLabel = (status === 'revoked') ? iptT("Reinvita") : iptT("Reinvia");
                 const revokeDisabled = (status === 'revoked') ? ' disabled' : '';
 
                 html += '<tr>';
@@ -648,13 +659,13 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 html += '<td>' + roleCell + '</td>';
                 html += '<td>' + statusPill + '</td>';
                 html += '<td>';
-                html += '<div><strong>Quando:</strong> ' + whenStr + '</div>';
+                html += ("<div><strong>" + iptEscape(iptT("Quando:")) + "</strong> ") + whenStr + '</div>';
                 html += meta;
                 html += '</td>';
                 html += '<td>';
                 html += '<div class="scrivania-invites-actions">';
                 html += '<button type="button" class="scrivaniaResendBtn" data-invite-id="' + escapeHtml(id) + '">' + resendLabel + '</button>';
-                html += '<button type="button" class="scrivaniaRevokeBtn" data-invite-id="' + escapeHtml(id) + '"' + revokeDisabled + '>Revoca</button>';
+                html += '<button type="button" class="scrivaniaRevokeBtn" data-invite-id="' + escapeHtml(id) + '"' + revokeDisabled + (">" + iptEscape(iptT("Revoca")) + "</button>");
                 html += '</div>';
                 html += '</td>';
                 html += '</tr>';
@@ -685,7 +696,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
         function loadScrivaniaInvites(sessionId) {
             if (!document.getElementById('scrivaniaInvitesTableWrap')) return;
             setScrivaniaInvitesMsg('', '');
-            $('#scrivaniaInvitesTableWrap').html('<p>Caricamento inviti...</p>');
+            $('#scrivaniaInvitesTableWrap').html(("<p>" + iptEscape(iptT("Caricamento inviti...")) + "</p>"));
 
             $.post(ajaxurl, {
                 action: 'scrivania_dashboard_get_invites',
@@ -693,9 +704,9 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 session_id: sessionId || ''
             }, function(resp) {
                 if (!resp || !resp.success) {
-                    const msg = resp && resp.data && resp.data.message ? resp.data.message : 'Errore nel caricamento inviti.';
+                    const msg = resp && resp.data && resp.data.message ? resp.data.message : iptT("Errore nel caricamento inviti.");
                     setScrivaniaInvitesMsg(escapeHtml(msg), 'error');
-                    $('#scrivaniaInvitesTableWrap').html('<p>Impossibile caricare.</p>');
+                    $('#scrivaniaInvitesTableWrap').html(("<p>" + iptEscape(iptT("Impossibile caricare.")) + "</p>"));
                     return;
                 }
 
@@ -704,8 +715,8 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 updateScrivaniaToolLink(data.sessions || [], data.selected_session_id || 0);
                 renderScrivaniaInvites(data.invites || [], data.features || {});
             }, 'json').fail(function() {
-                setScrivaniaInvitesMsg('Errore di rete durante il caricamento.', 'error');
-                $('#scrivaniaInvitesTableWrap').html('<p>Impossibile caricare.</p>');
+                setScrivaniaInvitesMsg(iptT("Errore di rete durante il caricamento."), 'error');
+                $('#scrivaniaInvitesTableWrap').html(("<p>" + iptEscape(iptT("Impossibile caricare.")) + "</p>"));
             });
         }
 
@@ -723,7 +734,7 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
         $('#scrivaniaInvitesTableWrap').on('change', '.scrivaniaRoleSelect', function() {
             const inviteId = $(this).data('invite-id');
             const role = $(this).val();
-            setScrivaniaInvitesMsg('Salvataggio ruolo...', '');
+            setScrivaniaInvitesMsg(iptT("Salvataggio ruolo..."), '');
 
             $.post(ajaxurl, {
                 action: 'scrivania_dashboard_update_invite_role',
@@ -732,36 +743,36 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
                 role: role
             }, function(resp) {
                 if (!resp || !resp.success) {
-                    const msg = resp && resp.data && resp.data.message ? resp.data.message : 'Errore nel salvataggio del ruolo.';
+                    const msg = resp && resp.data && resp.data.message ? resp.data.message : iptT("Errore nel salvataggio del ruolo.");
                     setScrivaniaInvitesMsg(escapeHtml(msg), 'error');
                     return;
                 }
-                setScrivaniaInvitesMsg('Ruolo aggiornato.', 'success');
+                setScrivaniaInvitesMsg(iptT("Ruolo aggiornato."), 'success');
             }, 'json').fail(function() {
-                setScrivaniaInvitesMsg('Errore di rete durante il salvataggio.', 'error');
+                setScrivaniaInvitesMsg(iptT("Errore di rete durante il salvataggio."), 'error');
             });
         });
 
         $('#scrivaniaInvitesTableWrap').on('click', '.scrivaniaRevokeBtn', function() {
             const inviteId = $(this).data('invite-id');
             if (!inviteId) return;
-            if (!confirm('Vuoi revocare questo invito?')) return;
+            if (!confirm(iptT("Vuoi revocare questo invito?"))) return;
 
-            setScrivaniaInvitesMsg('Revoca in corso...', '');
+            setScrivaniaInvitesMsg(iptT("Revoca in corso..."), '');
             $.post(ajaxurl, {
                 action: 'scrivania_dashboard_revoke_invite',
                 nonce: scrivaniaDashboardInvitesNonce,
                 invite_id: inviteId
             }, function(resp) {
                 if (!resp || !resp.success) {
-                    const msg = resp && resp.data && resp.data.message ? resp.data.message : 'Errore durante la revoca.';
+                    const msg = resp && resp.data && resp.data.message ? resp.data.message : iptT("Errore durante la revoca.");
                     setScrivaniaInvitesMsg(escapeHtml(msg), 'error');
                     return;
                 }
-                setScrivaniaInvitesMsg('Invito revocato.', 'success');
+                setScrivaniaInvitesMsg(iptT("Invito revocato."), 'success');
                 loadScrivaniaInvites($('#scrivaniaSessionSelect').val());
             }, 'json').fail(function() {
-                setScrivaniaInvitesMsg('Errore di rete durante la revoca.', 'error');
+                setScrivaniaInvitesMsg(iptT("Errore di rete durante la revoca."), 'error');
             });
         });
 
@@ -769,21 +780,21 @@ $scrivania_initial_deck = !empty($scrivania_deck_options)
             const inviteId = $(this).data('invite-id');
             if (!inviteId) return;
 
-            setScrivaniaInvitesMsg('Invio email in corso...', '');
+            setScrivaniaInvitesMsg(iptT("Invio email in corso..."), '');
             $.post(ajaxurl, {
                 action: 'scrivania_dashboard_resend_invite',
                 nonce: scrivaniaDashboardInvitesNonce,
                 invite_id: inviteId
             }, function(resp) {
                 if (!resp || !resp.success) {
-                    const msg = resp && resp.data && resp.data.message ? resp.data.message : 'Errore durante l\'invio.';
+                    const msg = resp && resp.data && resp.data.message ? resp.data.message : iptT("Errore durante l'invio.");
                     setScrivaniaInvitesMsg(escapeHtml(msg), 'error');
                     return;
                 }
-                setScrivaniaInvitesMsg('Email inviata.', 'success');
+                setScrivaniaInvitesMsg(iptT("Email inviata."), 'success');
                 loadScrivaniaInvites($('#scrivaniaSessionSelect').val());
             }, 'json').fail(function() {
-                setScrivaniaInvitesMsg('Errore di rete durante l\'invio.', 'error');
+                setScrivaniaInvitesMsg(iptT("Errore di rete durante l'invio."), 'error');
             });
         });
 

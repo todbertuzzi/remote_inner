@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /** Run: php plugins/fatture-in-cloud-sync/tests/automation.php */
 if (!defined('PMPRO_FIC_ORDERS_BOOTSTRAP')) define('PMPRO_FIC_ORDERS_BOOTSTRAP', true);
 $access_only = in_array('--access-only', $argv, true);

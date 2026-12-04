@@ -5,6 +5,8 @@
  * Description: Gestisce gli endpoint REST per l'interazione tra giochi Unity e WordPress.
  * Version: 1.0
  * Author: Innerplay
+ * Text Domain: innerplay-api-giochi
+ * Domain Path: /languages
  */
 
 // Impedisce accesso diretto
@@ -72,7 +74,7 @@ function game_get_user_profile(WP_REST_Request $request)
     $current_user = wp_get_current_user();
     $access_result = function_exists('ipt_validate_game_session_access')
         ? ipt_validate_game_session_access($session, $current_user)
-        : new WP_Error('access_control_unavailable', 'Controllo accessi non disponibile.', array('status' => 503));
+        : new WP_Error('access_control_unavailable', __('Controllo accessi non disponibile.', 'innerplay-api-giochi'), array('status' => 503));
 
     if (is_wp_error($access_result)) {
         $status = function_exists('ipt_access_error_status')
@@ -119,4 +121,9 @@ add_action('rest_api_init', function () {
         'callback' => 'innerplay_valida_token_callback',
         'permission_callback' => function () { return is_user_logged_in(); }
     ]); */
+});
+
+// Frontend translations, editable with Loco Translate.
+add_action('init', static function () {
+    load_plugin_textdomain('innerplay-api-giochi', false, dirname(plugin_basename(__FILE__)) . '/languages');
 });

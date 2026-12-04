@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 3) . '/tests/i18n/wp-stubs.php';
 /**
  * Run: php plugins/innerplay-inviti-manager/tests/admin-game-preview.php
  * Real preview helper, access policy, REST handler and template with WP/DB doubles.
@@ -27,6 +28,8 @@ class WP_REST_Request {
 }
 class WP_REST_Response {
     public function __construct(public $data, public $status) {}
+    public function get_data() { return $this->data; }
+    public function set_data($data) { $this->data = $data; }
 }
 class PreviewTestDB {
     public $prefix = 'wp_';
@@ -60,6 +63,10 @@ function add_action(...$args) {}
 function add_filter(...$args) {}
 function is_wp_error($value) { return $value instanceof WP_Error; }
 function user_can($user, $cap) { return in_array(is_object($user) ? $user->ID : $user, $GLOBALS['admins'], true); }
+function current_user_can($cap, $id = 0) { return $cap === 'edit_post' && $id === $GLOBALS['gameId'] && in_array($GLOBALS['currentUser']->ID, $GLOBALS['editors'] ?? [1, 2], true); }
+function post_type_exists($type) { return $type === 'gioco'; }
+function add_post_type_support($type, $feature) { $GLOBALS['postSupport'][$type][] = $feature; }
+function is_singular($type) { return $type === ($GLOBALS['singularType'] ?? 'gioco'); }
 function is_user_logged_in() { return $GLOBALS['currentUser']->ID > 0; }
 function wp_get_current_user() { return $GLOBALS['currentUser']; }
 function get_post_type($id) { return isset($GLOBALS['gameTiers'][$id]) ? 'gioco' : 'page'; }
@@ -72,6 +79,16 @@ function pmpro_getMembershipLevelsForUser($id, $force) {
 function home_url($path) { return 'https://example.test' . $path; }
 
 function get_the_ID() { return $GLOBALS['gameId']; }
+function have_posts() { return empty($GLOBALS['loopStarted']); }
+function the_post() { $GLOBALS['loopStarted'] = true; }
+function get_post_field($field, $id) { return $GLOBALS['editorialContent'] ?? ''; }
+function the_content() {
+    if (empty($GLOBALS['loopStarted'])) throw new RuntimeException('Content must render inside the WordPress Loop');
+    $GLOBALS['contentCalls']++;
+    if (!empty($GLOBALS['elementorPreview'])) echo '<div class="elementor-edit-area" data-elementor-id="' . get_the_ID() . '"></div>';
+    elseif (!empty($GLOBALS['builderElements'])) echo '<img class="editorial-image" src="https://example.test/instructions.jpg" alt="Istruzioni">';
+    else echo $GLOBALS['editorialContent'] ?? '';
+}
 function current_time($type) { return $type === 'timestamp' ? $GLOBALS['now'] : date('Y-m-d H:i:s', $GLOBALS['now']); }
 function sanitize_email($value) { return filter_var($value, FILTER_SANITIZE_EMAIL); }
 function sanitize_text_field($value) { return trim(strip_tags((string) $value)); }
@@ -80,6 +97,7 @@ function wp_generate_uuid4() { static $n = 0; return sprintf('00000000-0000-4000
 function wp_mail(...$args) { throw new RuntimeException('Preview must not send emails'); }
 function wp_create_nonce($action) { return 'rest-nonce'; }
 function get_field($key, $id) {
+    if ($key === 'unity_build_url' && !empty($GLOBALS['missingBuild'])) return '';
     return ['titolo_gioco' => 'Carosello verticale', 'descrizione_gioco' => 'Descrizione', 'unity_build_url' => 'https://example.test/game/index.html'][$key] ?? '';
 }
 function get_the_title() { return 'Gioco'; }
@@ -97,6 +115,7 @@ function wp_safe_redirect($url) { wp_redirect($url); }
 function add_query_arg(...$args) { return 'https://example.test/redirect'; }
 
 $root = dirname(__DIR__, 3);
+require $root . '/themes/hello-theme-child-master/inc/game-editorial.php';
 require $root . '/plugins/innerplay-access-control/innerplay-access-control.php';
 require $root . '/plugins/innerplay-api-giochi/innerplay-api-giochi.php';
 // Load the actual functions without running unrelated plugin installation hooks.
@@ -122,9 +141,31 @@ $now = strtotime('2026-09-14 12:00:00');
 $gameId = 12;
 $httpStatus = 200;
 $noCache = false;
+$contentCalls = 0;
 
 if (isset($argv[1])) {
     $_GET = [];
+    if (isset($argv[2])) $editorialContent = '<p class="editorial-text">Istruzioni editoriali</p>';
+    if (str_contains($argv[1], 'elementor')) {
+        require __DIR__ . '/fixtures/elementor-editorial.php';
+        $builderElements = $argv[1] === 'elementor-images' ? [['elType'=>'widget', 'widgetType'=>'image']] : [];
+        $builderEnabled = in_array($argv[1], ['elementor-images','elementor-empty'], true);
+        if ($argv[1] === 'elementor-empty') $editorialContent = 'Stale generated text';
+    }
+    if (in_array($argv[1], ['elementor-editor','elementor-editor-role','elementor-forged','elementor-wrong-id'], true)) {
+        $_GET['elementor-preview'] = $argv[1] === 'elementor-wrong-id' ? 13 : 12;
+        $elementorPreview = true;
+        if ($argv[1] === 'elementor-editor-role') { $currentUser = $member; $editors = [1,2,3]; }
+        if (in_array($argv[1], ['elementor-forged','elementor-wrong-id'], true)) $currentUser = $member;
+        else { $postStatuses[12] = 'draft'; $missingBuild = true; }
+    }
+    if (in_array($argv[1], ['invited-content','revoked-content','expired-content'], true)) {
+        $currentUser = $member;
+        $wpdb->rows[1] = (object) ['id'=>1,'gioco_id'=>12,'host_user_id'=>1,'invited_user_id'=>3,
+            'invited_email'=>$member->user_email,'invito_uuid'=>'invited-uuid','status'=>$argv[1] === 'revoked-content' ? 'revoked' : 'created',
+            'expires_at'=>date('Y-m-d H:i:s', $now + ($argv[1] === 'expired-content' ? -1 : 3600))];
+        $_GET['invito_uuid'] = 'invited-uuid';
+    }
     if ($argv[1] === 'member') $currentUser = $member;
     if ($argv[1] === 'anonymous') $currentUser = new WP_User(0, '');
     if ($argv[1] === 'invalid-invite') $_GET['invito_uuid'] = 'unknown';
@@ -146,7 +187,7 @@ if (isset($argv[1])) {
     ob_start();
     register_shutdown_function(function () {
         $html = ob_get_clean();
-        echo json_encode(['status' => $GLOBALS['httpStatus'], 'html' => $html, 'no_cache' => $GLOBALS['noCache'], 'sessions' => count($GLOBALS['wpdb']->rows)]);
+        echo json_encode(['status' => $GLOBALS['httpStatus'], 'html' => $html, 'no_cache' => $GLOBALS['noCache'], 'sessions' => count($GLOBALS['wpdb']->rows), 'content_calls'=>$GLOBALS['contentCalls']]);
     });
     require $root . '/themes/hello-theme-child-master/single-gioco.php';
     exit;
@@ -267,4 +308,47 @@ denied(ipt_validate_game_session_access($normal, $member), 'session_forbidden');
 $normal->status = 'created';
 $normal->expires_at = date('Y-m-d H:i:s', $now - 1);
 denied(ipt_validate_game_session_access($normal, $member), 'session_expired');
+
+// Exercise the real template with editorial content and Elementor's public API doubles.
+foreach (['admin'=>200, 'elementor-images'=>200, 'elementor-empty'=>200, 'elementor-editor'=>200,
+    'elementor-editor-role'=>200, 'elementor-forged'=>403, 'elementor-wrong-id'=>403,
+    'anonymous'=>302, 'welcome-denied'=>403, 'invited-content'=>200, 'revoked-content'=>403, 'expired-content'=>410] as $case=>$status) {
+    $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' ' . escapeshellarg($case);
+    // Image-only and empty editor fixtures deliberately have no classic post_content.
+    if (!in_array($case, ['elementor-images','elementor-editor','elementor-editor-role'], true)) $command .= ' content';
+    $result = json_decode(shell_exec($command), true);
+    check(is_array($result) && $result['status'] === $status, 'Editorial template status: ' . $case);
+    if ($status !== 200) {
+        check($result['content_calls'] === 0 && !str_contains($result['html'], 'Istruzioni editoriali') && !str_contains($result['html'], 'unityGameFrame'), 'Denied requests cannot render editorial content or Unity: ' . $case);
+        continue;
+    }
+    if (in_array($case, ['elementor-editor','elementor-editor-role'], true)) {
+        check($result['content_calls'] === 1 && str_contains($result['html'], 'elementor-edit-area'), 'Empty editor has a content area even on drafts without a Unity build');
+        check($result['sessions'] === 0 && !str_contains($result['html'], 'unityGameFrame') && !str_contains($result['html'], 'UNITY_NONCE') && $result['no_cache'], 'Editing creates no gameplay session or bootstrap credentials');
+    } elseif ($case === 'elementor-empty') {
+        check(str_contains($result['html'], '>Descrizione</p>') && !str_contains($result['html'], 'Stale generated text') && $result['content_calls'] === 0, 'Empty Elementor layout restores original description');
+    } else {
+        $marker = $case === 'elementor-images' ? 'editorial-image' : 'Istruzioni editoriali';
+        check($result['content_calls'] === 1 && str_contains($result['html'], $marker) && !str_contains($result['html'], '>Descrizione</p>'), 'Editorial area replaces description, including image-only layout');
+        check(strpos($result['html'], $marker) < strpos($result['html'], 'id="unityGameFrame"') && str_contains($result['html'], 'const INVITO_UUID'), 'Editorial area precedes the unchanged Unity bootstrap');
+    }
+}
+ipt_game_elementor_support();
+check($postSupport === ['gioco'=>['elementor']], 'Elementor support enabled only for games');
+check(ipt_game_editorial_template('/elementor/canvas.php') === $root . '/themes/hello-theme-child-master/single-gioco.php', 'Elementor Canvas cannot bypass game access template');
+$singularType = 'page';
+check(ipt_game_editorial_template('/elementor/canvas.php') === '/elementor/canvas.php', 'Other pages retain their selected template');
+$gameId = 12;
+foreach ([$member, $gold, new WP_User(0, '')] as $reader) {
+    $currentUser = $reader;
+    $response = new WP_REST_Response(['id'=>12, 'title'=>['rendered'=>'Gioco'], 'content'=>['rendered'=>'Private editorial'], 'excerpt'=>['rendered'=>'Private excerpt']], 200);
+    $response = ipt_game_editorial_rest_response($response, (object) ['ID'=>12]);
+    check(!isset($response->data['content']) && !isset($response->data['excerpt']) && $response->data['title']['rendered'] === 'Gioco', 'REST catalog preserves game title without exposing protected editorial text');
+    check(ipt_game_editorial_excerpt('Private excerpt', (object) ['ID'=>12]) === '', 'Public excerpts cannot bypass the game page');
+}
+$currentUser = $owner;
+$response = new WP_REST_Response(['content'=>['raw'=>'Editable content']], 200);
+check(ipt_game_editorial_rest_response($response, (object) ['ID'=>12])->data === ['content'=>['raw'=>'Editable content']], 'Authorized editor retains REST content for editing');
+check(ipt_game_editorial_feed('Private editorial') === '', 'RSS does not publish the game body');
+check(ipt_game_editorial_excerpt('Page excerpt', (object) ['ID'=>999]) === 'Page excerpt', 'Other post types retain excerpts');
 echo "OK: {$checks} game preview checks passed.\n";

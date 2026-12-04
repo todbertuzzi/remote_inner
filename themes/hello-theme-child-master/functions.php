@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'HELLO_ELEMENTOR_CHILD_VERSION', '2.0.0' );
 
+require_once __DIR__ . '/inc/game-editorial.php';
+
 /**
  * Load child theme scripts & styles.
  *
@@ -565,3 +567,10 @@ add_action('init', function() {
     header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
     header("Access-Control-Allow-Headers: Authorization, Content-Type");
 });
+
+// Register the child theme catalogue before rendering frontend templates.
+add_action('after_setup_theme', static function () {
+    load_child_theme_textdomain('hello-elementor-child', get_stylesheet_directory() . '/languages');
+});
+
+require_once __DIR__ . '/languages/frontend-js.php';
